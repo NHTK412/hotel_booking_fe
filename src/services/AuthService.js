@@ -1,20 +1,29 @@
-import axios, { clearAuthData } from "../config/AxiosConfig";
+import axios, { clearAuthData, setAccessToken } from "../config/AxiosConfig";
 
 const login = async (email, password) => {
-    const data = {
-        email,
-        password,
-    };
-    return await axios.post("/auth/login", data);
+    const response = await axios.post("/auth/login", { email, password });
+    const accessToken = response?.data?.accessToken;
+    if (accessToken) {
+        setAccessToken(accessToken);
+    }
+    return response;
 };
 
-const refreshToken = async (token) => {
-    return await axios.post("/auth/refresh-token", { refreshToken: token });
+const refreshToken = async () => {
+    return await axios.post("/auth/refresh-token", {});
 };
 
 const logout = async () => {
     try {
-        await axios.post("/auth/logout");
+        await axios.post("/auth/logout", {});
+    } finally {
+        clearAuthData();
+    }
+};
+
+const logoutAll = async () => {
+    try {
+        await axios.post("/auth/logout-all", {});
     } finally {
         clearAuthData();
     }
@@ -28,5 +37,6 @@ export {
     login,
     refreshToken,
     logout,
-    resetPassword
+    logoutAll,
+    resetPassword,
 };

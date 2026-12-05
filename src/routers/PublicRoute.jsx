@@ -1,20 +1,25 @@
+import { useContext } from "react";
 import { Navigate } from "react-router-dom";
+import { Spin } from "antd";
+import { globalContext } from "../context/GlobalContext";
+import { getAccessToken } from "../config/AxiosConfig";
 
 const PublicRoute = ({ children }) => {
+    const { isLoading } = useContext(globalContext);
 
-    const accessToken = localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
-
-    if (accessToken) {
+    if (isLoading) {
         return (
-            <Navigate to="/"></Navigate>
+            <div className="flex justify-center items-center h-screen bg-slate-50">
+                <Spin size="large" />
+            </div>
         );
     }
 
-    return (
-        <>
-            {children}
-        </>
-    );
-}
+    if (getAccessToken()) {
+        return <Navigate to="/" replace />;
+    }
+
+    return <>{children}</>;
+};
 
 export default PublicRoute;

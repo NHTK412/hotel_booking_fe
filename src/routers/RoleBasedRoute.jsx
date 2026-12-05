@@ -3,11 +3,12 @@ import { Navigate, Outlet } from "react-router-dom";
 import { Spin } from "antd";
 import { globalContext } from "../context/GlobalContext";
 import AccessDeniedPage from "../pages/AccessDeniedPage";
+import { getAccessToken } from "../config/AxiosConfig";
 
 const RoleBasedRoute = ({ allowedRoles = [], children }) => {
-    const { role, isLoading } = useContext(globalContext);
-    const accessToken = localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
-    const storedRole = role || localStorage.getItem("userRole") || sessionStorage.getItem("userRole");
+    const { role, userInfo, isLoading } = useContext(globalContext);
+    const accessToken = getAccessToken();
+    const resolvedRole = userInfo?.role || role || sessionStorage.getItem("userRole");
 
     if (isLoading) {
         return (
@@ -22,7 +23,7 @@ const RoleBasedRoute = ({ allowedRoles = [], children }) => {
         return <Navigate to="/login" replace />;
     }
 
-    if (allowedRoles.length > 0 && !allowedRoles.includes(storedRole)) {
+    if (allowedRoles.length > 0 && !allowedRoles.includes(resolvedRole)) {
         return <AccessDeniedPage />;
     }
 

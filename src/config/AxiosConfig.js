@@ -2,14 +2,44 @@ import axios from "axios";
 
 const BASE_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8080/api";
 
+// Access Token chỉ lưu in-memory (chống XSS đánh cắp từ localStorage); Refresh Token nằm trong HttpOnly Cookie
+let inMemoryAccessToken = null;
+
+export const getOrCreateDeviceId = () => {
+    let devId = localStorage.getItem("hb_device_id");
+    if (!devId) {
+        devId = (typeof crypto !== "undefined" && crypto.randomUUID)
+            ? `web-${crypto.randomUUID()}`
+            : `web-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+        localStorage.setItem("hb_device_id", devId);
+    }
+    return devId;
+};
+
+export const setAccessToken = (token) => {
+    inMemoryAccessToken = token || null;
+};
+
+export const getAccessToken = () => inMemoryAccessToken;
+
 const instance = axios.create({
     baseURL: BASE_URL,
+    withCredentials: true,
     headers: {
         "Content-Type": "application/json",
+        "X-Client-Platform": "WEB",
     },
 });
 
-const whitelist = ["/auth/login", "/auth/register", "/auth/refresh-token"];
+const whitelist = [
+    "/auth/login",
+    "/auth/register",
+    "/auth/oauth",
+    "/auth/send-otp",
+    "/auth/verify-otp",
+    "/auth/reset-password",
+    "/auth/refresh-token",
+];
 
 let isRefreshing = false;
 let failedQueue = [];
@@ -26,6 +56,8 @@ const processQueue = (error, token = null) => {
 };
 
 export const clearAuthData = () => {
+    inMemoryAccessToken = null;
+    delete instance.defaults.headers.common.Authorization;
     localStorage.removeItem("accessToken");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("userRole");
@@ -35,33 +67,61 @@ export const clearAuthData = () => {
     sessionStorage.removeItem("userRole");
 };
 
-// Request Interceptor: Tự động đính kèm accessToken
+// Khôi phục phiên im lặng từ HttpOnly Cookie khi người dùng tải lại trang (F5)
+export const restoreSessionFromCookie = async () => {
+    if (inMemoryAccessToken) {
+        return { accessToken: inMemoryAccessToken };
+    }
+    const response = await axios.post(
+        `${BASE_URL}/auth/refresh-token`,
+        {},
+        {
+            withCredentials: true,
+            headers: {
+                "Content-Type": "application/json",
+                "X-Client-Platform": "WEB",
+                "X-Device-Id": getOrCreateDeviceId(),
+            },
+        }
+    );
+    const data = response.data?.data;
+    if (data?.accessToken) {
+        setAccessToken(data.accessToken);
+        if (data.role) {
+            sessionStorage.setItem("userRole", data.role);
+        }
+        return data;
+    }
+    return null;
+};
+
 instance.interceptors.request.use(
     (config) => {
+        config.headers = config.headers || {};
+        config.headers["X-Client-Platform"] = "WEB";
+        config.headers["X-Device-Id"] = getOrCreateDeviceId();
+
         if (config.url && whitelist.some((path) => config.url.includes(path))) {
             return config;
         }
 
-        const accessToken = localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
-        if (accessToken) {
-            config.headers.Authorization = `Bearer ${accessToken}`;
+        const token = getAccessToken();
+        if (token) {
+            config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
     },
     (error) => Promise.reject(error)
 );
 
-// Response Interceptor: Tự động refresh token khi gặp mã lỗi 401
 instance.interceptors.response.use(
-    (response) => {
-        return response.data;
-    },
+    (response) => response.data,
     async (error) => {
         const originalRequest = error.config;
+        const isWhitelist =
+            originalRequest?.url && whitelist.some((path) => originalRequest.url.includes(path));
 
-        const isWhitelist = originalRequest?.url && whitelist.some((path) => originalRequest.url.includes(path));
-
-        if (error.response?.status === 401 && !originalRequest._retry && !isWhitelist) {
+        if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isWhitelist) {
             if (isRefreshing) {
                 return new Promise((resolve, reject) => {
                     failedQueue.push({ resolve, reject });
@@ -76,48 +136,21 @@ instance.interceptors.response.use(
             originalRequest._retry = true;
             isRefreshing = true;
 
-            const isSession = !!sessionStorage.getItem("accessToken");
-            const storage = isSession ? sessionStorage : localStorage;
-            const refreshToken = storage.getItem("refreshToken") || localStorage.getItem("refreshToken");
-
-            if (!refreshToken) {
-                clearAuthData();
-                if (window.location.pathname !== "/login") {
-                    window.location.href = "/login";
-                }
-                return Promise.reject(error.response?.data || error);
-            }
-
             try {
-                // Gọi API refresh token bằng axios gốc để tránh vòng lặp interceptor
-                const response = await axios.post(`${BASE_URL}/auth/refresh-token`, {
-                    refreshToken: refreshToken,
-                });
-
-                const newAccessToken = response.data?.data?.accessToken;
-                const newRefreshToken = response.data?.data?.refreshToken;
-
-                if (newAccessToken) {
-                    storage.setItem("accessToken", newAccessToken);
-                    if (newRefreshToken) {
-                        storage.setItem("refreshToken", newRefreshToken);
-                    }
-
-                    instance.defaults.headers.common.Authorization = `Bearer ${newAccessToken}`;
-                    processQueue(null, newAccessToken);
-
-                    originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+                const refreshed = await restoreSessionFromCookie();
+                if (refreshed?.accessToken) {
+                    processQueue(null, refreshed.accessToken);
+                    originalRequest.headers.Authorization = `Bearer ${refreshed.accessToken}`;
                     return instance(originalRequest);
-                } else {
-                    throw new Error("Không nhận được token mới từ hệ thống");
                 }
+                throw new Error("Không nhận được Access Token mới từ hệ thống.");
             } catch (refreshError) {
                 processQueue(refreshError, null);
                 clearAuthData();
                 if (window.location.pathname !== "/login") {
                     window.location.href = "/login";
                 }
-                return Promise.reject(refreshError.response?.data || refreshError);
+                return Promise.reject(refreshError?.response?.data || refreshError);
             } finally {
                 isRefreshing = false;
             }

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useContext, useState } from "react";
 import { login } from "../services/AuthService";
 import { globalContext } from "../context/GlobalContext";
-import { clearAuthData } from "../config/AxiosConfig";
+import { clearAuthData, setAccessToken } from "../config/AxiosConfig";
 
 const LoginPage = () => {
     const [form] = Form.useForm();
@@ -21,14 +21,9 @@ const LoginPage = () => {
             const authData = response?.data;
             if (authData && authData.accessToken) {
                 clearAuthData();
-
-                const storage = remember ? localStorage : sessionStorage;
-                storage.setItem("accessToken", authData.accessToken);
-                if (authData.refreshToken) {
-                    storage.setItem("refreshToken", authData.refreshToken);
-                }
+                setAccessToken(authData.accessToken);
                 if (authData.role) {
-                    storage.setItem("userRole", authData.role);
+                    sessionStorage.setItem("userRole", authData.role);
                 }
 
                 // Cập nhật lại Context
