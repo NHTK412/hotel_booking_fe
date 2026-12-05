@@ -1,12 +1,13 @@
 import { useContext } from "react";
 import { Navigate } from "react-router-dom";
-import { globalContext } from "../context/GlobalContext";
 import { Spin } from "antd";
+import { globalContext } from "../context/GlobalContext";
+import { getAccessToken } from "../config/AxiosConfig";
 
 const RootRedirect = () => {
-    const { role, isLoading } = useContext(globalContext);
-    const token = localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
-    const currentRole = role || localStorage.getItem("userRole") || sessionStorage.getItem("userRole");
+    const { role, userInfo, isLoading } = useContext(globalContext);
+    const token = getAccessToken();
+    const currentRole = userInfo?.role || role || sessionStorage.getItem("userRole");
 
     if (isLoading) {
         return (

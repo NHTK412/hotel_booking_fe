@@ -3,6 +3,7 @@ import { createContext, useEffect, useState, useMemo } from "react";
 import { getUserInfo } from "../services/UserService";
 import { getMyAccommodations } from "../services/AccommodationService";
 import { logout } from "../services/AuthService";
+import { clearAuthData, getAccessToken, restoreSessionFromCookie } from "../config/AxiosConfig";
 
 export const globalContext = createContext();
 
@@ -85,23 +86,37 @@ export const GlobalProvider = ({ children }) => {
     const isCurrentReceptionist = activeRole === "ROLE_RECEPTIONIST";
 
     useEffect(() => {
-        const token = localStorage.getItem("accessToken") || sessionStorage.getItem("accessToken");
-        if (token) {
-            initUserData();
-        } else {
-            setIsLoading(false);
-        }
+        const bootstrapAuth = async () => {
+            try {
+                if (!getAccessToken()) {
+                    await restoreSessionFromCookie();
+                }
+                if (getAccessToken()) {
+                    await initUserData();
+                } else {
+                    setIsLoading(false);
+                }
+            } catch {
+                clearAuthData();
+                setIsLoading(false);
+            }
+        };
+        bootstrapAuth();
     }, []);
 
     const initUserData = async () => {
         try {
             setIsLoading(true);
             const userRes = await getUserInfo();
+            const fetchedRole = userRes?.data?.role;
             if (userRes && userRes.data) {
                 setUserInfo(userRes.data);
             }
 
-            const currentRole = localStorage.getItem("userRole") || sessionStorage.getItem("userRole");
+            const currentRole = fetchedRole || sessionStorage.getItem("userRole") || localStorage.getItem("userRole");
+            if (currentRole) {
+                sessionStorage.setItem("userRole", currentRole);
+            }
             setRole(currentRole);
 
             // Chỉ gọi danh sách khách sạn nếu tài khoản là Host hoặc Receptionist
