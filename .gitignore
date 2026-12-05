@@ -26,3 +26,8 @@ dist-ssr
 docs
 task
 .agents/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
