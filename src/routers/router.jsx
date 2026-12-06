@@ -16,6 +16,10 @@ import AdminAccommodationsPage from "../pages/admin/AdminAccommodationsPage";
 import AdminAccommodationDetailPage from "../pages/admin/AdminAccommodationDetailPage";
 import AdminHostsPage from "../pages/admin/AdminHostsPage";
 import AdminLocationsPage from "../pages/admin/AdminLocationsPage";
+import AdminVouchersPage from "../pages/admin/AdminVouchersPage";
+import AdminRefundsPage from "../pages/admin/AdminRefundsPage";
+import AdminAuditLogsPage from "../pages/admin/AdminAuditLogsPage";
+import AdminReviewsModerationPage from "../pages/admin/AdminReviewsModerationPage";
 
 const router = createBrowserRouter([
     // Trang Đăng Nhập
@@ -68,6 +72,22 @@ const router = createBrowserRouter([
             {
                 path: "locations",
                 element: <AdminLocationsPage />,
+            },
+            {
+                path: "vouchers",
+                element: <AdminVouchersPage scopeMode="PLATFORM" />,
+            },
+            {
+                path: "refunds",
+                element: <AdminRefundsPage />,
+            },
+            {
+                path: "reviews",
+                element: <AdminReviewsModerationPage />,
+            },
+            {
+                path: "audit-logs",
+                element: <AdminAuditLogsPage />,
             },
             {
                 path: "profile",

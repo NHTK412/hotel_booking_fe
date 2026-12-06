@@ -1,9 +1,12 @@
 import {
-    AppstoreOutlined,
+    AuditOutlined,
+    DollarOutlined,
     EnvironmentOutlined,
+    GiftOutlined,
     HomeOutlined,
     LogoutOutlined,
     PieChartOutlined,
+    SafetyCertificateOutlined,
     TeamOutlined,
     UserOutlined,
 } from "@ant-design/icons";
@@ -37,6 +40,26 @@ const AdminNavigation = ({ collapsed }) => {
             key: "/admin/locations",
             icon: <EnvironmentOutlined />,
             label: "Địa Bàn & Tọa Độ",
+        },
+        {
+            key: "/admin/vouchers",
+            icon: <GiftOutlined />,
+            label: "Voucher Toàn Sàn",
+        },
+        {
+            key: "/admin/refunds",
+            icon: <DollarOutlined />,
+            label: "Đối Soát Hoàn Tiền",
+        },
+        {
+            key: "/admin/reviews",
+            icon: <SafetyCertificateOutlined />,
+            label: "Kiểm Duyệt & Phê Duyệt",
+        },
+        {
+            key: "/admin/audit-logs",
+            icon: <AuditOutlined />,
+            label: "Nhật Ký Kiểm Toán",
         },
         {
             key: "/admin/profile",
