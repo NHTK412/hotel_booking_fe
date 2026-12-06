@@ -213,4 +213,4 @@ export {
     getBookingStatistics,
     getTodayGuests,
     getTodayCheckins,
-};
+};
