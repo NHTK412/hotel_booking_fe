@@ -19,18 +19,27 @@ const Navigation = ({ collapsed }) => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    // Tự động điều hướng ra khỏi trang quản lý nhân sự nếu cơ sở hiện tại là Lễ tân
+    // Tự động điều hướng Lễ tân về /reception nếu cố truy cập route ngoài quyền (doanh thu, nhân sự, voucher, hoàn tiền)
     useEffect(() => {
-        if (isCurrentReceptionist && (location.pathname === '/host/staff' || location.pathname.startsWith('/host/staff'))) {
-            navigate('/host/dashboard', { replace: true });
+        const forbiddenForReceptionist = [
+            '/host/dashboard',
+            '/host/staff',
+            '/host/vouchers',
+            '/host/refunds',
+            '/host/rooms',
+        ];
+        if (
+            isCurrentReceptionist &&
+            forbiddenForReceptionist.some((p) => location.pathname.startsWith(p))
+        ) {
+            navigate('/reception', { replace: true });
         }
     }, [isCurrentReceptionist, location.pathname, navigate]);
 
-    // Menu cho Lễ tân
+    // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, voucher)
     const itemsReceptionist = [
-        { key: '/host/dashboard', icon: <PieChartOutlined />, label: 'Bảng Điều Khiển' },
-        { key: '/host/rooms', icon: <HomeOutlined />, label: 'Quản Lý Phòng' },
-        { key: '/host/bookings', icon: <BookOutlined />, label: 'Đơn Đặt Phòng' },
+        { key: '/reception', icon: <BookOutlined />, label: 'Bàn Lễ Tân (QR Check-in)' },
+        { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
         { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
