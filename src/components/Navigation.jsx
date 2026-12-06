@@ -1,6 +1,9 @@
 import { useContext, useEffect } from 'react';
 import {
+    BellOutlined,
     BookOutlined,
+    DollarOutlined,
+    GiftOutlined,
     HomeOutlined,
     LogoutOutlined,
     PieChartOutlined,
@@ -33,12 +36,15 @@ const Navigation = ({ collapsed }) => {
         { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
     ];
 
-    // Menu cho Chủ khách sạn / Quản lý (đầy đủ quyền quản lý nhân sự)
+    // Menu cho Chủ khách sạn / Quản lý (đầy đủ quyền quản lý nhân sự, voucher, hoàn tiền, thông báo)
     const itemsHost = [
         { key: '/host/dashboard', icon: <PieChartOutlined />, label: 'Bảng Điều Khiển' },
         { key: '/host/rooms', icon: <HomeOutlined />, label: 'Quản Lý Phòng' },
         { key: '/host/bookings', icon: <BookOutlined />, label: 'Đơn Đặt Phòng' },
         { key: '/host/staff', icon: <TeamOutlined />, label: 'Quản Lý Nhân Sự' },
+        { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Voucher Cơ Sở' },
+        { key: '/host/refunds', icon: <DollarOutlined />, label: 'Hoàn Tiền' },
+        { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
         { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
