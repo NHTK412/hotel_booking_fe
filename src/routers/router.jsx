@@ -20,6 +20,9 @@ import AdminVouchersPage from "../pages/admin/AdminVouchersPage";
 import AdminRefundsPage from "../pages/admin/AdminRefundsPage";
 import AdminAuditLogsPage from "../pages/admin/AdminAuditLogsPage";
 import AdminReviewsModerationPage from "../pages/admin/AdminReviewsModerationPage";
+import ManagerVouchersPage from "../pages/manager/ManagerVouchersPage";
+import ManagerRefundsPage from "../pages/manager/ManagerRefundsPage";
+import ManagerNotificationsPage from "../pages/manager/ManagerNotificationsPage";
 
 const router = createBrowserRouter([
     // Trang Đăng Nhập
@@ -125,6 +128,18 @@ const router = createBrowserRouter([
             {
                 path: "staff",
                 element: <StaffPage />,
+            },
+            {
+                path: "vouchers",
+                element: <ManagerVouchersPage />,
+            },
+            {
+                path: "refunds",
+                element: <ManagerRefundsPage />,
+            },
+            {
+                path: "notifications",
+                element: <ManagerNotificationsPage />,
             },
             {
                 path: "profile",
