@@ -1,61 +1,86 @@
-import React, { useState } from 'react';
+import { useContext, useEffect } from 'react';
 import {
-    AppstoreOutlined,
+    BellOutlined,
     BookOutlined,
-    ContainerOutlined,
-    DesktopOutlined,
+    DollarOutlined,
+    GiftOutlined,
     HomeOutlined,
-    HomeTwoTone,
-    MailOutlined,
-    MenuFoldOutlined,
-    MenuUnfoldOutlined,
+    LogoutOutlined,
     PieChartOutlined,
-    SolutionOutlined,
+    TeamOutlined,
     UserOutlined,
 } from '@ant-design/icons';
-import { Button, Menu } from 'antd';
-import { useNavigate } from 'react-router-dom';
+import { Menu } from 'antd';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { globalContext } from '../context/GlobalContext';
 
-const Navigation = ({ collapsed: collapsedProp, onToggle }) => {
+const Navigation = ({ collapsed }) => {
+    const { isCurrentReceptionist, handleLogout } = useContext(globalContext);
+    const navigate = useNavigate();
+    const location = useLocation();
 
-    const items = [
-        { key: '1', icon: <PieChartOutlined />, label: 'Trang Chủ', path: "/" },
-        { key: '2', icon: <SolutionOutlined />, label: 'Thông Tin Khách Sạn', path: "/hotels" },
-        { key: '3', icon: <UserOutlined />, label: 'Thông Tin Nhân Viên', path: "/me" },
-        { key: '4', icon: <HomeOutlined />, label: 'Danh Sách Phòng', path: "/rooms" },
-        { key: '5', icon: <BookOutlined />, label: 'Danh Sách Đặt Phòng', path: "/bookings" },
+    // Tự động điều hướng Lễ tân về /reception nếu cố truy cập route ngoài quyền (doanh thu, nhân sự, voucher, hoàn tiền)
+    useEffect(() => {
+        const forbiddenForReceptionist = [
+            '/host/dashboard',
+            '/host/staff',
+            '/host/vouchers',
+            '/host/refunds',
+            '/host/rooms',
+        ];
+        if (
+            isCurrentReceptionist &&
+            forbiddenForReceptionist.some((p) => location.pathname.startsWith(p))
+        ) {
+            navigate('/reception', { replace: true });
+        }
+    }, [isCurrentReceptionist, location.pathname, navigate]);
+
+    // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, voucher)
+    const itemsReceptionist = [
+        { key: '/reception', icon: <BookOutlined />, label: 'Bàn Lễ Tân (QR Check-in)' },
+        { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
+        { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
+        { type: 'divider' },
+        { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
     ];
 
+    // Menu cho Chủ khách sạn / Quản lý (đầy đủ quyền quản lý nhân sự, voucher, hoàn tiền, thông báo)
+    const itemsHost = [
+        { key: '/host/dashboard', icon: <PieChartOutlined />, label: 'Bảng Điều Khiển' },
+        { key: '/host/rooms', icon: <HomeOutlined />, label: 'Quản Lý Phòng' },
+        { key: '/host/bookings', icon: <BookOutlined />, label: 'Đơn Đặt Phòng' },
+        { key: '/host/staff', icon: <TeamOutlined />, label: 'Quản Lý Nhân Sự' },
+        { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Voucher Cơ Sở' },
+        { key: '/host/refunds', icon: <DollarOutlined />, label: 'Hoàn Tiền' },
+        { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
+        { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
+        { type: 'divider' },
+        { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
+    ];
 
-    const path = window.location.pathname;
-    const currentPath = items.find(item => item.path === path);
-    const [current, setCurrent] = useState(currentPath ? currentPath.key : '1');
-
-    const navigate = useNavigate();
-
-
+    const menuItems = isCurrentReceptionist ? itemsReceptionist : itemsHost;
 
     const handleMenuClick = (e) => {
-        const item = items.find(item => item.key === e.key);
-        if (item) {
-            navigate(item.path);
-            setCurrent(e.key);
+        if (e.key === 'logout') {
+            handleLogout();
+        } else {
+            navigate(e.key);
         }
     };
 
     return (
-        <div className="px-2">
+        <div className="px-2 py-2">
             <Menu
                 mode="inline"
                 theme="light"
-                inlineCollapsed={collapsedProp}
-                items={items}
-                selectedKeys={[current]}
+                inlineCollapsed={collapsed}
+                items={menuItems}
+                selectedKeys={[location.pathname]}
                 onClick={handleMenuClick}
-
             />
         </div>
     );
-}
+};
 
 export default Navigation;
