@@ -23,6 +23,7 @@ import AdminReviewsModerationPage from "../pages/admin/AdminReviewsModerationPag
 import ManagerVouchersPage from "../pages/manager/ManagerVouchersPage";
 import ManagerRefundsPage from "../pages/manager/ManagerRefundsPage";
 import ManagerNotificationsPage from "../pages/manager/ManagerNotificationsPage";
+import ReceptionDeskPage from "../pages/reception/ReceptionDeskPage";
 
 const router = createBrowserRouter([
     // Trang Đăng Nhập
@@ -144,6 +145,23 @@ const router = createBrowserRouter([
             {
                 path: "profile",
                 element: <UserPage />,
+            },
+        ],
+    },
+
+    // Phân Hệ Lễ Tân (/reception/*)
+    {
+        path: "/reception",
+        errorElement: <NotFoundPage />,
+        element: (
+            <RoleBasedRoute allowedRoles={["ROLE_RECEPTIONIST", "ROLE_HOST", "ROLE_ADMIN"]}>
+                <HostLayout />
+            </RoleBasedRoute>
+        ),
+        children: [
+            {
+                index: true,
+                element: <ReceptionDeskPage />,
             },
         ],
     },
