@@ -175,9 +175,31 @@ const getHostBookings = async ({
     }
 };
 
+const getBookingById = async (bookingId) => {
+    return await axios.get(`/bookings/${bookingId}`);
+};
+
+const updateBookingStatus = async (bookingId, status) => {
+    return await axios.patch(`/bookings/${bookingId}/status`, null, {
+        params: { status },
+    });
+};
+
+const cancelBookingByHost = async (bookingId, reason) => {
+    return await axios.post(`/bookings/${bookingId}/cancel-by-host`, { reason });
+};
+
+const checkInByQr = async (token) => {
+    return await axios.post("/bookings/check-in-by-qr", { token });
+};
+
 export {
     getListBooking,
     getHostBookings,
+    getBookingById,
+    updateBookingStatus,
+    cancelBookingByHost,
+    checkInByQr,
     getBookingMonthReport,
     getTodayRevenue,
     getMonthRevenue,
