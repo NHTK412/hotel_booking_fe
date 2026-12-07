@@ -182,8 +182,8 @@ const AdminAccommodationsPage = () => {
             } else {
                 await deleteAccommodation(record.accommodationId);
                 notification.success({
-                    title: "Xóa mềm thành công",
-                    description: `Đã chuyển "${record.accommodationName}" sang danh sách đã xóa mềm.`,
+                    title: "Lưu trữ cơ sở thành công",
+                    description: `Đã chuyển "${record.accommodationName}" sang danh sách đã lưu trữ.`,
                 });
             }
             fetchAccommodations();
@@ -312,7 +312,7 @@ const AdminAccommodationsPage = () => {
                     <div className="mt-1 flex flex-wrap gap-1">
                         {record.isDeleted ? (
                             <Tag color="default" className="mr-0 text-xs font-medium">
-                                Đã xóa mềm
+                                Đã lưu trữ
                             </Tag>
                         ) : (
                             (() => {
@@ -460,13 +460,13 @@ const AdminAccommodationsPage = () => {
                           }
                         : {
                               key: "soft-delete",
-                              label: "Xóa mềm cơ sở",
+                              label: "Lưu trữ cơ sở",
                               icon: <DeleteOutlined />,
                               danger: true,
                               confirm: {
-                                  title: "Xóa mềm cơ sở lưu trú?",
-                                  content: `Cơ sở "${record.accommodationName}" sẽ bị ẩn khỏi danh sách chính (vẫn giữ lịch sử đơn và có thể khôi phục sau).`,
-                                  okText: "Xóa mềm",
+                                  title: "Lưu trữ cơ sở lưu trú?",
+                                  content: `Cơ sở "${record.accommodationName}" sẽ được cất khỏi danh sách chính (vẫn bảo toàn toàn bộ lịch sử đơn và có thể khôi phục sau).`,
+                                  okText: "Lưu trữ",
                                   okDanger: true,
                               },
                               onClick: () => handleToggleSoftDelete(record),
@@ -592,7 +592,7 @@ const AdminAccommodationsPage = () => {
                             }}
                             options={[
                                 { value: "ACTIVE", label: "Đang quản lý" },
-                                { value: "LOCKED", label: "Đã xóa mềm" },
+                                { value: "LOCKED", label: "Đã lưu trữ" },
                                 { value: "ALL", label: "Toàn bộ" },
                             ]}
                         />

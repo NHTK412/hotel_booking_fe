@@ -380,14 +380,14 @@ const RoomTable = ({
                                     },
                                     {
                                         key: "toggle-room",
-                                        label: isCurrentlyActive ? "Tạm khóa / Bảo trì phòng" : "Mở khóa phòng",
+                                        label: isCurrentlyActive ? "Bảo trì / Tạm khóa phòng" : "Mở khóa phòng",
                                         icon: isCurrentlyActive ? (
                                             <LockOutlined className="text-amber-600" />
                                         ) : (
                                             <UnlockOutlined className="text-emerald-600" />
                                         ),
                                         confirm: {
-                                            title: isCurrentlyActive ? "Tạm khóa phòng này?" : "Mở khóa phòng này?",
+                                            title: isCurrentlyActive ? "Tạm khóa bảo trì phòng này?" : "Mở khóa phòng này?",
                                             content: isCurrentlyActive
                                                 ? `Khách hàng sẽ không thể đặt phòng ${record.roomNumber} cho đến khi mở khóa lại.`
                                                 : `Phòng ${record.roomNumber} sẽ sẵn sàng đón khách.`,
@@ -399,13 +399,13 @@ const RoomTable = ({
                                     { type: "divider" },
                                     {
                                         key: "delete-room",
-                                        label: "Xóa mềm phòng",
+                                        label: "Lưu trữ phòng",
                                         icon: <DeleteOutlined />,
                                         danger: true,
                                         confirm: {
-                                            title: "Xóa mềm phòng vật lý?",
-                                            content: `Chuyển phòng ${record.roomNumber} sang danh sách đã xóa (có thể khôi phục sau).`,
-                                            okText: "Xóa mềm",
+                                            title: "Lưu trữ phòng vật lý?",
+                                            content: `Chuyển phòng ${record.roomNumber} sang danh sách đã lưu trữ (có thể khôi phục sau).`,
+                                            okText: "Lưu trữ",
                                             okDanger: true,
                                         },
                                         onClick: () => handleDeleteRoom(record.roomId),

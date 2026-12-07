@@ -538,13 +538,13 @@ const AdminHostsPage = () => {
                             { type: "divider" },
                             {
                                 key: "soft-delete",
-                                label: "Xóa mềm tài khoản",
+                                label: "Lưu trữ tài khoản",
                                 icon: <DeleteOutlined />,
                                 danger: true,
                                 confirm: {
-                                    title: "Xóa mềm tài khoản?",
-                                    content: `Chuyển tài khoản "${record.name || record.email}" sang danh sách đã xóa? Có thể khôi phục lại khi cần.`,
-                                    okText: "Xóa mềm",
+                                    title: "Lưu trữ tài khoản đối tác?",
+                                    content: `Chuyển tài khoản "${record.name || record.email}" sang danh sách đã lưu trữ? Toàn bộ lịch sử vẫn được bảo toàn và có thể khôi phục sau.`,
+                                    okText: "Lưu trữ",
                                     okDanger: true,
                                 },
                                 onClick: () => handleAccountDelete(record),
@@ -658,12 +658,12 @@ const AdminHostsPage = () => {
                                 { type: "divider" },
                                 {
                                     key: "delete-unit",
-                                    label: "Cho nghỉ việc (Xóa mềm)",
+                                    label: "Cho nghỉ việc tại cơ sở",
                                     icon: <DeleteOutlined />,
                                     danger: true,
                                     confirm: {
                                         title: "Xác nhận cho nghỉ việc tại cơ sở này?",
-                                        content: `Thu hồi quyền truy cập tại "${acc.accommodationName}" (có thể khôi phục sau).`,
+                                        content: `Thu hồi quyền truy cập tại "${acc.accommodationName}" và chuyển vào danh sách lưu trữ (có thể khôi phục sau).`,
                                         okText: "Xác nhận",
                                         okDanger: true,
                                     },

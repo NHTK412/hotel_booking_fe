@@ -184,12 +184,12 @@ const StaffTable = ({
                                 { type: "divider" },
                                 {
                                     key: "soft-delete",
-                                    label: "Cho nghỉ việc (Xóa mềm)",
+                                    label: "Cho nghỉ việc",
                                     icon: <DeleteOutlined />,
                                     danger: true,
                                     confirm: {
                                         title: "Xác nhận nhân viên nghỉ việc",
-                                        content: `Xác nhận nhân viên "${record.name}" đã nghỉ việc tại cơ sở này? Có thể khôi phục khi đi làm lại.`,
+                                        content: `Chuyển nhân viên "${record.name}" sang danh sách nghỉ việc (có thể khôi phục khi đi làm lại).`,
                                         okText: "Xác nhận",
                                         okDanger: true,
                                     },

@@ -118,7 +118,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
   const handleDelete = async (record: VoucherItem) => {
     try {
       await deleteVoucher(record.voucherId);
-      notification.success({ title: `Đã xóa mềm mã ${record.code}` });
+      notification.success({ title: `Đã lưu trữ mã ${record.code}` });
       queryClient.invalidateQueries({ queryKey: ["vouchers"] });
     } catch (error) {
       notification.error({
@@ -188,7 +188,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       key: "status",
       render: (status: string) => {
         if (isDeletedView) {
-          return <Tag color="default">Đã xóa mềm</Tag>;
+          return <Tag color="default">Đã lưu trữ</Tag>;
         }
         return status === "ACTIVE" ? (
           <Tag color="success">Đang áp dụng</Tag>
@@ -241,13 +241,13 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
                   { type: "divider" },
                   {
                     key: "delete",
-                    label: "Xóa mềm voucher",
+                    label: "Lưu trữ voucher",
                     icon: <DeleteOutlined />,
                     danger: true,
                     confirm: {
-                      title: "Xóa mềm mã khuyến mãi?",
-                      content: `Mã "${rec.code}" sẽ được chuyển sang danh sách đã xóa và có thể khôi phục sau. Các mã đã có lượt sử dụng sẽ không thể xóa.`,
-                      okText: "Xóa mềm",
+                      title: "Lưu trữ mã khuyến mãi?",
+                      content: `Mã "${rec.code}" sẽ được cất sang danh sách đã lưu trữ và có thể khôi phục sau. Các mã đã có lượt sử dụng sẽ không thể lưu trữ.`,
+                      okText: "Lưu trữ",
                       okDanger: true,
                     },
                     onClick: () => handleDelete(rec),
@@ -290,7 +290,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
         }}
         items={[
           { key: "ACTIVE", label: "Đang quản lý" },
-          { key: "DELETED", label: "Đã xóa mềm" },
+          { key: "DELETED", label: "Đã lưu trữ" },
         ]}
       />
 

@@ -416,14 +416,14 @@ const RoomTypeTable = ({
                             { type: "divider", hidden: !isManager },
                             {
                                 key: "soft-delete",
-                                label: "Xóa mềm loại phòng",
+                                label: "Lưu trữ loại phòng",
                                 icon: <DeleteOutlined />,
                                 danger: true,
                                 hidden: !isManager,
                                 confirm: {
-                                    title: "Xóa mềm loại phòng?",
-                                    content: `Chuyển loại phòng "${record.name}" sang danh sách đã xóa (có thể khôi phục sau).`,
-                                    okText: "Xóa mềm",
+                                    title: "Lưu trữ loại phòng?",
+                                    content: `Chuyển loại phòng "${record.name}" sang danh sách đã lưu trữ (có thể khôi phục sau).`,
+                                    okText: "Lưu trữ",
                                     okDanger: true,
                                 },
                                 onClick: () => handleDelete(record),

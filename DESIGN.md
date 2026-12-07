@@ -16,8 +16,8 @@ Hệ thống kế thừa và nâng cấp bảng màu **Trust Blue + Slate + Ambe
   - Mọi bảng danh mục quản trị (Cơ sở lưu trú, Tài khoản/Host, Nhân sự cơ sở, Hạng phòng, Phòng vật lý, Voucher) **bắt buộc** gom toàn bộ thao tác hàng vào component dùng chung **`RowActionMenu`** (`src/components/common/RowActionMenu.tsx`) với nút **3 gạch (`MenuOutlined`)**, kích hoạt khi **di chuột hoặc nhấn (`trigger={['hover', 'click']}`)** — **không** dàn nhiều nút icon rời gây chật cột.
   - Cấu trúc menu trong `RowActionMenu` phân 3 nhóm rõ ràng bằng đường kẻ (`divider`):
     1. **Nhóm Xem / Chỉnh sửa:** Xem chi tiết, Chỉnh sửa thông tin/giá.
-    2. **Nhóm Trạng thái vận hành (Lớp 1 — Tạm ngưng):** Tạm khóa / Mở khóa (`ACTIVE` ↔ `INACTIVE`), hoặc Phê duyệt / Tạm đình chỉ / Từ chối cơ sở (`approvalStatus` — bắt buộc Modal nhập lý do khi Từ chối/Tạm đình chỉ). Bản ghi vẫn nằm trong danh sách quản lý chính.
-    3. *(Đường kẻ phân cách)* **Nhóm Vòng đời Xóa mềm (Lớp 2 — `isDeleted`):** Xóa mềm (màu đỏ `danger`, kèm `Modal.confirm`) ở danh sách chính, và Khôi phục (màu xanh, kèm `Modal.confirm`) ở tab/bộ lọc *"Đã xóa"*. Tuyệt đối không xóa cứng dữ liệu nghiệp vụ.
+    2. **Nhóm Trạng thái vận hành (Lớp 1 — Tạm ngưng ngắn hạn, vẫn giữ ở bảng chính):** *Tạm ngưng / Bảo trì / Tạm đình chỉ* (`ACTIVE` ↔ `INACTIVE` hoặc `approvalStatus` — bắt buộc Modal nhập lý do khi Từ chối/Tạm đình chỉ cơ sở).
+    3. *(Đường kẻ phân cách)* **Nhóm Lưu trữ / Ngừng sử dụng (Lớp 2 — cất khỏi bảng chính, bảo toàn dữ liệu lịch sử):** Dùng ngôn ngữ nghiệp vụ thuần Việt thay cho từ kỹ thuật *"Xóa mềm"* / *"Thùng rác"* (*Lưu trữ cơ sở*, *Lưu trữ tài khoản*, *Cho nghỉ việc*, *Lưu trữ loại phòng / phòng*, *Lưu trữ voucher* + tab/lọc *"Đã lưu trữ"* kèm nút *Khôi phục* có `Modal.confirm`). Tuyệt đối không xóa cứng dữ liệu nghiệp vụ.
 
 ---
 
