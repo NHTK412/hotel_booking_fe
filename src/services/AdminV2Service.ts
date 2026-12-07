@@ -1,6 +1,46 @@
 import axios from "../config/AxiosConfig";
 import type { ApiResponse, PagedResponse } from "../types/api";
 
+export interface MonthlyRevenuePoint {
+  month: number;
+  label: string;
+  revenue: number;
+  bookingCount: number;
+}
+
+export interface BookingStatusCount {
+  status: string;
+  count: number;
+}
+
+export interface AccommodationMapLocation {
+  accommodationId: number;
+  accommodationName: string;
+  city?: string | null;
+  district?: string | null;
+  address?: string | null;
+  type: string;
+  approvalStatus: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" | string;
+  isDeleted?: boolean;
+  latitude: number;
+  longitude: number;
+  image?: string | null;
+}
+
+export interface AdminMapQueryParams {
+  minLat?: number;
+  maxLat?: number;
+  minLng?: number;
+  maxLng?: number;
+  city?: string;
+  type?: string;
+  approvalStatus?: string;
+  includeDeleted?: boolean;
+  deletedOnly?: boolean;
+  page?: number;
+  size?: number;
+}
+
 export interface PlatformAnalytics {
   totalUsers: number;
   totalAccommodations: number;
@@ -11,6 +51,9 @@ export interface PlatformAnalytics {
   checkedOutBookings: number;
   canceledBookings: number;
   totalPlatformRevenue: number;
+  selectedYear?: number;
+  monthlyRevenue?: MonthlyRevenuePoint[];
+  bookingsByStatus?: BookingStatusCount[];
 }
 
 export interface VoucherItem {
@@ -60,8 +103,19 @@ export interface AuditLogItem {
   createdAt: string;
 }
 
-export const getPlatformAnalytics = async (): Promise<PlatformAnalytics> => {
-  const res = (await axios.get("/admin/analytics/platform")) as unknown as ApiResponse<PlatformAnalytics>;
+export const getPlatformAnalytics = async (year?: number): Promise<PlatformAnalytics> => {
+  const res = (await axios.get("/admin/analytics/platform", {
+    params: year ? { year } : undefined,
+  })) as unknown as ApiResponse<PlatformAnalytics>;
+  return res.data;
+};
+
+export const getAdminAccommodationsMap = async (
+  params: AdminMapQueryParams
+): Promise<PagedResponse<AccommodationMapLocation>> => {
+  const res = (await axios.get("/admin/accommodations/map", {
+    params,
+  })) as unknown as ApiResponse<PagedResponse<AccommodationMapLocation>>;
   return res.data;
 };
 

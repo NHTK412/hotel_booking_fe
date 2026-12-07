@@ -29,6 +29,14 @@ const logoutAll = async () => {
     }
 };
 
+const sendOtp = async (email) => {
+    return await axios.post("/auth/send-otp", { email });
+};
+
+const verifyOtp = async (email, otp) => {
+    return await axios.post("/auth/verify-otp", { email, otp });
+};
+
 const resetPassword = async (data) => {
     return await axios.post("/auth/reset-password", data);
 };
@@ -38,5 +46,7 @@ export {
     refreshToken,
     logout,
     logoutAll,
+    sendOtp,
+    verifyOtp,
     resetPassword,
 };
