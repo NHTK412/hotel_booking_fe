@@ -15,6 +15,35 @@ export const loginSchema = z.object({
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
 
+export const forgotPasswordEmailSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Vui lòng nhập email tài khoản")
+    .email("Email không đúng định dạng"),
+});
+
+export const resetPasswordOtpSchema = z
+  .object({
+    otp: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, "Mã OTP phải gồm đúng 6 chữ số"),
+    newPassword: z
+      .string()
+      .min(8, "Mật khẩu mới phải có từ 8 ký tự trở lên")
+      .max(128, "Mật khẩu mới tối đa 128 ký tự")
+      .regex(
+        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/,
+        "Mật khẩu mới phải gồm chữ hoa, chữ thường và chữ số"
+      ),
+    confirmPassword: z.string().min(1, "Vui lòng xác nhận mật khẩu mới"),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "Mật khẩu xác nhận không khớp",
+    path: ["confirmPassword"],
+  });
+
 export const roomTypeSchema = z.object({
   name: z.string().trim().min(2, "Tên loại phòng phải có ít nhất 2 ký tự"),
   price: z.coerce.number().positive("Giá phòng phải lớn hơn 0"),
