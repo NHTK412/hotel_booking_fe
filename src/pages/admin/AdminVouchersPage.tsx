@@ -10,7 +10,6 @@ import {
   Select,
   Space,
   Table,
-  Tabs,
   Tag,
 } from "antd";
 import {
@@ -32,6 +31,7 @@ import {
 } from "../../services/AdminV2Service";
 import { extractErrorMessage } from "../../types/api";
 import { RowActionMenu } from "../../components/common/RowActionMenu";
+import { ArchiveViewTabs } from "../../components/common/ArchiveViewTabs";
 
 interface AdminVouchersPageProps {
   scopeMode?: "PLATFORM" | "ACCOMMODATION";
@@ -282,16 +282,14 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
         </Space>
       </div>
 
-      <Tabs
-        activeKey={isDeletedView ? "DELETED" : "ACTIVE"}
-        onChange={(key) => {
-          setIsDeletedView(key === "DELETED");
+      <ArchiveViewTabs
+        isArchived={isDeletedView}
+        onChange={(archived) => {
+          setIsDeletedView(archived);
           setPage(0);
         }}
-        items={[
-          { key: "ACTIVE", label: "Đang quản lý" },
-          { key: "DELETED", label: "Đã lưu trữ" },
-        ]}
+        activeLabel="Đang quản lý"
+        archivedLabel="Đã lưu trữ"
       />
 
       <Table

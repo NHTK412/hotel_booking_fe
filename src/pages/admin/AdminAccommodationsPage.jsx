@@ -35,6 +35,7 @@ import { getAllProvinceNames, getDistrictsByProvinceName } from "../../services/
 import { ACCOMMODATION_TYPE_CONFIG, getAccommodationTypeConfig } from "../../config/themeConfig";
 import AccommodationModal from "../../components/admin/AccommodationModal";
 import { RowActionMenu } from "../../components/common/RowActionMenu";
+import { ArchiveViewTabs } from "../../components/common/ArchiveViewTabs";
 
 const APPROVAL_BADGE = {
     APPROVED: { label: "Đã duyệt", color: "success" },
@@ -498,7 +499,17 @@ const AdminAccommodationsPage = () => {
             </div>
 
             <Card className="border-slate-200 shadow-xs" styles={{ body: { padding: "16px" } }}>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
+                <ArchiveViewTabs
+                    isArchived={statusFilter === "LOCKED"}
+                    onChange={(archived) => {
+                        setStatusFilter(archived ? "LOCKED" : "ACTIVE");
+                        setCurrentPage(1);
+                    }}
+                    activeLabel="Đang quản lý"
+                    archivedLabel="Đã lưu trữ"
+                    activeIcon={<HomeOutlined />}
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
                     <div className="lg:col-span-2">
                         <Input
                             placeholder="Tìm theo tên cơ sở lưu trú..."
@@ -577,23 +588,6 @@ const AdminAccommodationsPage = () => {
                             options={[
                                 { value: true, label: "Ưu tiên" },
                                 { value: false, label: "Mặc định" },
-                            ]}
-                        />
-                    </div>
-
-                    <div>
-                        <Select
-                            placeholder="Trạng thái"
-                            className="w-full"
-                            value={statusFilter}
-                            onChange={(val) => {
-                                setStatusFilter(val);
-                                setCurrentPage(1);
-                            }}
-                            options={[
-                                { value: "ACTIVE", label: "Đang quản lý" },
-                                { value: "LOCKED", label: "Đã lưu trữ" },
-                                { value: "ALL", label: "Toàn bộ" },
                             ]}
                         />
                     </div>

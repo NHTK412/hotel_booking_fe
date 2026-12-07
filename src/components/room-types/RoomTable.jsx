@@ -10,6 +10,7 @@ import {
     RollbackOutlined,
 } from "@ant-design/icons";
 import { RowActionMenu } from "../common/RowActionMenu";
+import { ArchiveViewTabs } from "../common/ArchiveViewTabs";
 import {
     Button,
     Input,
@@ -435,28 +436,26 @@ const RoomTable = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2.5">
-                    {/* Nút chuyển đổi bộ lọc trạng thái: Tất cả, Hoạt động, Bị khóa, Đã xóa */}
-                    <Radio.Group
-                        value={statusFilter}
-                        onChange={(e) => setStatusFilter(e.target.value)}
-                        size="small"
-                        buttonStyle="solid"
-                    >
-                        <Radio.Button value="ALL">
-                            Tất cả ({validRooms.length})
-                        </Radio.Button>
-                        <Radio.Button value="ACTIVE">
-                            Hoạt động ({countActive})
-                        </Radio.Button>
-                        <Radio.Button value="INACTIVE">
-                            Bị khóa ({countLocked})
-                        </Radio.Button>
-                        <Radio.Button value="DELETED">
-                            Đã xóa ({deletedRooms.length})
-                        </Radio.Button>
-                    </Radio.Group>
+                    {statusFilter !== "DELETED" && (
+                        <Radio.Group
+                            value={statusFilter}
+                            onChange={(e) => setStatusFilter(e.target.value)}
+                            size="small"
+                            buttonStyle="solid"
+                        >
+                            <Radio.Button value="ALL">
+                                Tất cả ({validRooms.length})
+                            </Radio.Button>
+                            <Radio.Button value="ACTIVE">
+                                Hoạt động ({countActive})
+                            </Radio.Button>
+                            <Radio.Button value="INACTIVE">
+                                Bảo trì ({countLocked})
+                            </Radio.Button>
+                        </Radio.Group>
+                    )}
 
-                    {isManager && (
+                    {isManager && statusFilter !== "DELETED" && (
                         <Button
                             type="primary"
                             size="small"
@@ -468,6 +467,16 @@ const RoomTable = ({
                     )}
                 </div>
             </div>
+
+            <ArchiveViewTabs
+                isArchived={statusFilter === "DELETED"}
+                onChange={(archived) => setStatusFilter(archived ? "DELETED" : "ALL")}
+                activeLabel="Đang quản lý"
+                archivedLabel="Đã lưu trữ"
+                activeIcon={<ApartmentOutlined />}
+                activeCount={validRooms.length}
+                archivedCount={deletedRooms.length}
+            />
 
             <Table
                 columns={columns}
