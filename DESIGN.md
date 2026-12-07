@@ -12,6 +12,12 @@ Hệ thống kế thừa và nâng cấp bảng màu **Trust Blue + Slate + Ambe
 - **Light-only (`Operate` Mode):** Nền chính Slate nhạt (`#f8fafc`) tạo độ tách lớp rõ ràng với các thẻ dữ liệu trắng (`#ffffff`) và viền mảnh (`#e2e8f0`), giúp nhân viên vận hành làm việc liên tục nhiều giờ không mỏi mắt và đọc nhanh bảng booking/tài chính.
 - **Số liệu thẳng hàng (`tabular-nums`):** Mọi đơn giá VNĐ, phần trăm giảm giá, mã đơn, số đêm và KPI phải căn phải và bật `font-variant-numeric: tabular-nums`.
 - **Phân biệt hành động phá hủy / tài chính:** Mọi thao tác chuyển trạng thái không thể đảo ngược (`Hủy đơn`, `NO_SHOW`, `Khóa cơ sở`, `Phê duyệt hoàn tiền`) bắt buộc có hộp thoại xác nhận rõ tác động (kèm tỷ lệ hoàn tiền hoặc lý do bắt buộc).
+- **Quy chuẩn Cột Thao Tác 3 Gạch (`RowActionMenu`) & 2 Lớp Trạng Thái cho Mọi Bảng Quản Trị:**
+  - Mọi bảng danh mục quản trị (Cơ sở lưu trú, Tài khoản/Host, Nhân sự cơ sở, Hạng phòng, Phòng vật lý, Voucher) **bắt buộc** gom toàn bộ thao tác hàng vào component dùng chung **`RowActionMenu`** (`src/components/common/RowActionMenu.tsx`) với nút **3 gạch (`MenuOutlined`)**, kích hoạt khi **di chuột hoặc nhấn (`trigger={['hover', 'click']}`)** — **không** dàn nhiều nút icon rời gây chật cột.
+  - Cấu trúc menu trong `RowActionMenu` phân 3 nhóm rõ ràng bằng đường kẻ (`divider`):
+    1. **Nhóm Xem / Chỉnh sửa:** Xem chi tiết, Chỉnh sửa thông tin/giá.
+    2. **Nhóm Trạng thái vận hành (Lớp 1 — Tạm ngưng ngắn hạn, vẫn giữ ở bảng chính):** *Tạm ngưng / Bảo trì / Tạm đình chỉ* (`ACTIVE` ↔ `INACTIVE` hoặc `approvalStatus` — bắt buộc Modal nhập lý do khi Từ chối/Tạm đình chỉ cơ sở).
+    3. *(Đường kẻ phân cách)* **Nhóm Lưu trữ / Ngừng sử dụng (Lớp 2 — cất khỏi bảng chính, bảo toàn dữ liệu lịch sử):** Dùng ngôn ngữ nghiệp vụ thuần Việt thay cho từ kỹ thuật *"Xóa mềm"* / *"Thùng rác"* (*Lưu trữ cơ sở*, *Lưu trữ tài khoản*, *Cho nghỉ việc*, *Lưu trữ loại phòng / phòng*, *Lưu trữ voucher* + tab/lọc *"Đã lưu trữ"* kèm nút *Khôi phục* có `Modal.confirm`). Tuyệt đối không xóa cứng dữ liệu nghiệp vụ.
 
 ---
 

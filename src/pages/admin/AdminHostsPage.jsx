@@ -50,6 +50,7 @@ import {
 import { USER_ROLE_CONFIG, getAccommodationTypeConfig } from "../../config/themeConfig";
 import CreateHostModal from "../../components/admin/CreateHostModal";
 import HostDetailModal from "../../components/admin/HostDetailModal";
+import { RowActionMenu } from "../../components/common/RowActionMenu";
 
 const ROLE_FILTER_OPTIONS = [
     { value: "ALL", label: "Tất cả vai trò" },
@@ -477,113 +478,79 @@ const AdminHostsPage = () => {
             ),
         },
         {
-            title: "Hành Động Toàn Tài Khoản",
+            title: "Thao tác",
             key: "actions",
-            width: 150,
+            width: 85,
             align: "center",
             fixed: "right",
             render: (_, record) => {
                 if (record.isDeleted) {
                     return (
-                        <Space size="middle">
-                            <Tooltip title="Khôi phục toàn bộ tài khoản">
-                                <Popconfirm
-                                    title="Khôi phục tài khoản Host?"
-                                    description={`Khôi phục hoạt động cho tài khoản "${record.name || record.email}" về bình thường?`}
-                                    onConfirm={() => handleAccountRestore(record)}
-                                    okText="Khôi phục"
-                                    cancelText="Hủy"
-                                    okButtonProps={{ type: "primary" }}
-                                >
-                                    <Button
-                                        type="primary"
-                                        size="small"
-                                        icon={<RollbackOutlined />}
-                                        className="bg-emerald-600 hover:bg-emerald-700 text-xs flex items-center"
-                                    >
-                                        Khôi phục
-                                    </Button>
-                                </Popconfirm>
-                            </Tooltip>
-                        </Space>
+                        <RowActionMenu
+                            items={[
+                                {
+                                    key: "restore-account",
+                                    label: "Khôi phục tài khoản",
+                                    icon: <RollbackOutlined className="text-emerald-600" />,
+                                    confirm: {
+                                        title: "Khôi phục tài khoản đối tác?",
+                                        content: `Khôi phục hoạt động cho tài khoản "${record.name || record.email}" về bình thường?`,
+                                        okText: "Khôi phục",
+                                    },
+                                    onClick: () => handleAccountRestore(record),
+                                },
+                            ]}
+                        />
                     );
                 }
 
                 const isCurrentlyActive = record.status !== "INACTIVE";
-
                 return (
-                    <Space size="middle">
-                        {/* Nút Xem chi tiết hồ sơ */}
-                        <Tooltip title="Xem chi tiết hồ sơ">
-                            <Button
-                                type="text"
-                                size="small"
-                                icon={<EyeOutlined className="text-blue-600 text-base" />}
-                                onClick={() => {
+                    <RowActionMenu
+                        items={[
+                            {
+                                key: "view",
+                                label: "Xem chi tiết hồ sơ",
+                                icon: <EyeOutlined className="text-primary-600" />,
+                                onClick: () => {
                                     setSelectedHost(record);
                                     setIsDetailModalOpen(true);
-                                }}
-                            />
-                        </Tooltip>
-
-                        {/* Nút Khóa / Mở khóa toàn bộ tài khoản */}
-                        <Tooltip
-                            title={
-                                isCurrentlyActive
-                                    ? "Khóa toàn bộ tài khoản (chặn đăng nhập)"
-                                    : "Mở khóa toàn bộ tài khoản (cho phép đăng nhập)"
-                            }
-                        >
-                            <Popconfirm
-                                title={isCurrentlyActive ? "Khóa toàn bộ tài khoản?" : "Mở khóa toàn bộ tài khoản?"}
-                                description={
-                                    isCurrentlyActive
-                                        ? `Tài khoản "${record.name || record.email}" sẽ bị từ chối đăng nhập vào toàn bộ hệ thống.`
-                                        : `Tài khoản "${record.name || record.email}" sẽ được kích hoạt lại và có thể đăng nhập bình thường.`
-                                }
-                                onConfirm={() => handleAccountStatus(record, isCurrentlyActive ? "INACTIVE" : "ACTIVE")}
-                                okText={isCurrentlyActive ? "Khóa tài khoản" : "Mở khóa"}
-                                cancelText="Hủy"
-                                okButtonProps={isCurrentlyActive ? { danger: true } : { type: "primary" }}
-                            >
-                                <Button
-                                    type="text"
-                                    size="small"
-                                    className={
-                                        isCurrentlyActive
-                                            ? "text-amber-500 hover:text-amber-600"
-                                            : "text-emerald-600 hover:text-emerald-700"
-                                    }
-                                    icon={
-                                        isCurrentlyActive ? (
-                                            <LockOutlined className="text-base" />
-                                        ) : (
-                                            <UnlockOutlined className="text-base" />
-                                        )
-                                    }
-                                />
-                            </Popconfirm>
-                        </Tooltip>
-
-                        {/* Nút Xóa mềm toàn bộ tài khoản */}
-                        <Tooltip title="Xóa mềm toàn bộ tài khoản">
-                            <Popconfirm
-                                title="Xác nhận xóa mềm tài khoản"
-                                description={`Bạn có chắc muốn chuyển tài khoản "${record.name || record.email}" vào thùng rác? Toàn bộ quyền truy cập sẽ bị đình chỉ.`}
-                                onConfirm={() => handleAccountDelete(record)}
-                                okText="Xóa mềm"
-                                cancelText="Hủy"
-                                okButtonProps={{ danger: true }}
-                            >
-                                <Button
-                                    type="text"
-                                    size="small"
-                                    danger
-                                    icon={<DeleteOutlined className="text-base" />}
-                                />
-                            </Popconfirm>
-                        </Tooltip>
-                    </Space>
+                                },
+                            },
+                            {
+                                key: "toggle-lock",
+                                label: isCurrentlyActive ? "Tạm khóa tài khoản" : "Mở khóa tài khoản",
+                                icon: isCurrentlyActive ? (
+                                    <LockOutlined className="text-amber-600" />
+                                ) : (
+                                    <UnlockOutlined className="text-emerald-600" />
+                                ),
+                                confirm: {
+                                    title: isCurrentlyActive ? "Tạm khóa toàn bộ tài khoản?" : "Mở khóa tài khoản?",
+                                    content: isCurrentlyActive
+                                        ? `Tài khoản "${record.name || record.email}" sẽ tạm thời không thể đăng nhập vào hệ thống.`
+                                        : `Tài khoản "${record.name || record.email}" sẽ được mở khóa và đăng nhập bình thường.`,
+                                    okText: isCurrentlyActive ? "Tạm khóa" : "Mở khóa",
+                                    okDanger: isCurrentlyActive,
+                                },
+                                onClick: () => handleAccountStatus(record, isCurrentlyActive ? "INACTIVE" : "ACTIVE"),
+                            },
+                            { type: "divider" },
+                            {
+                                key: "soft-delete",
+                                label: "Lưu trữ tài khoản",
+                                icon: <DeleteOutlined />,
+                                danger: true,
+                                confirm: {
+                                    title: "Lưu trữ tài khoản đối tác?",
+                                    content: `Chuyển tài khoản "${record.name || record.email}" sang danh sách đã lưu trữ? Toàn bộ lịch sử vẫn được bảo toàn và có thể khôi phục sau.`,
+                                    okText: "Lưu trữ",
+                                    okDanger: true,
+                                },
+                                onClick: () => handleAccountDelete(record),
+                            },
+                        ]}
+                    />
                 );
             },
         },
@@ -641,58 +608,69 @@ const AdminHostsPage = () => {
                 },
             },
             {
-                title: "Thao Tác Tại Cơ Sở",
+                title: "Thao tác",
                 key: "unitActions",
-                width: 160,
+                width: 85,
                 align: "center",
                 render: (_, acc) => {
                     if (acc.isDeleted) {
                         return (
-                            <Popconfirm
-                                title="Khôi phục nhân sự tại cơ sở này?"
-                                onConfirm={() => handleUnitRestore(acc)}
-                                okText="Khôi phục"
-                                cancelText="Hủy"
-                            >
-                                <Button size="small" type="link" className="text-emerald-600 p-0 font-medium">
-                                    Khôi phục làm việc
-                                </Button>
-                            </Popconfirm>
+                            <RowActionMenu
+                                size="small"
+                                items={[
+                                    {
+                                        key: "restore-unit",
+                                        label: "Khôi phục làm việc",
+                                        icon: <RollbackOutlined className="text-emerald-600" />,
+                                        confirm: {
+                                            title: "Khôi phục nhân sự tại cơ sở này?",
+                                            content: `Cấp lại quyền làm việc tại "${acc.accommodationName}"?`,
+                                            okText: "Khôi phục",
+                                        },
+                                        onClick: () => handleUnitRestore(acc),
+                                    },
+                                ]}
+                            />
                         );
                     }
 
                     const isUnitActive = acc.status === "ACTIVE";
                     return (
-                        <Space size="small">
-                            <Popconfirm
-                                title={isUnitActive ? "Khóa tại cơ sở này?" : "Mở khóa tại cơ sở này?"}
-                                description={`Cập nhật quyền làm việc của nhân sự tại "${acc.accommodationName}".`}
-                                onConfirm={() => handleUnitStatus(acc, isUnitActive ? "INACTIVE" : "ACTIVE")}
-                                okText={isUnitActive ? "Khóa" : "Mở khóa"}
-                                cancelText="Hủy"
-                            >
-                                <Button
-                                    size="small"
-                                    type="text"
-                                    className={isUnitActive ? "text-amber-500" : "text-emerald-600"}
-                                    icon={isUnitActive ? <LockOutlined /> : <UnlockOutlined />}
-                                >
-                                    {isUnitActive ? "Khóa" : "Mở"}
-                                </Button>
-                            </Popconfirm>
-
-                            <Popconfirm
-                                title="Xác nhận cho nghỉ việc tại cơ sở này?"
-                                onConfirm={() => handleUnitDelete(acc)}
-                                okText="Nghỉ việc"
-                                cancelText="Hủy"
-                                okButtonProps={{ danger: true }}
-                            >
-                                <Button size="small" type="text" danger icon={<DeleteOutlined />}>
-                                    Nghỉ việc
-                                </Button>
-                            </Popconfirm>
-                        </Space>
+                        <RowActionMenu
+                            size="small"
+                            items={[
+                                {
+                                    key: "toggle-unit",
+                                    label: isUnitActive ? "Tạm khóa tại cơ sở" : "Mở khóa tại cơ sở",
+                                    icon: isUnitActive ? (
+                                        <LockOutlined className="text-amber-600" />
+                                    ) : (
+                                        <UnlockOutlined className="text-emerald-600" />
+                                    ),
+                                    confirm: {
+                                        title: isUnitActive ? "Tạm khóa tại cơ sở này?" : "Mở khóa tại cơ sở này?",
+                                        content: `Cập nhật quyền làm việc của nhân sự tại "${acc.accommodationName}".`,
+                                        okText: isUnitActive ? "Tạm khóa" : "Mở khóa",
+                                        okDanger: isUnitActive,
+                                    },
+                                    onClick: () => handleUnitStatus(acc, isUnitActive ? "INACTIVE" : "ACTIVE"),
+                                },
+                                { type: "divider" },
+                                {
+                                    key: "delete-unit",
+                                    label: "Cho nghỉ việc tại cơ sở",
+                                    icon: <DeleteOutlined />,
+                                    danger: true,
+                                    confirm: {
+                                        title: "Xác nhận cho nghỉ việc tại cơ sở này?",
+                                        content: `Thu hồi quyền truy cập tại "${acc.accommodationName}" và chuyển vào danh sách lưu trữ (có thể khôi phục sau).`,
+                                        okText: "Xác nhận",
+                                        okDanger: true,
+                                    },
+                                    onClick: () => handleUnitDelete(acc),
+                                },
+                            ]}
+                        />
                     );
                 },
             },

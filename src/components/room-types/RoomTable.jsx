@@ -9,6 +9,7 @@ import {
     DeleteOutlined,
     RollbackOutlined,
 } from "@ant-design/icons";
+import { RowActionMenu } from "../common/RowActionMenu";
 import {
     Button,
     Input,
@@ -338,108 +339,79 @@ const RoomTable = ({
         ...(isManager
             ? [
                 {
-                    title: "Hành động",
+                    title: "Thao tác",
                     key: "action",
-                    width: 130,
+                    width: 85,
                     align: "center",
                     render: (_, record) => {
                         const isDeleted = record.isDeleted || statusFilter === "DELETED";
 
                         if (isDeleted) {
                             return (
-                                <Space size="middle">
-                                    <Tooltip title="Khôi phục phòng này">
-                                        <Popconfirm
-                                            title="Khôi phục phòng vật lý?"
-                                            description={`Khôi phục phòng ${record.roomNumber} về hoạt động bình thường?`}
-                                            onConfirm={() => handleRestoreRoom(record.roomId)}
-                                            okText="Khôi phục"
-                                            cancelText="Hủy"
-                                        >
-                                            <Button
-                                                type="primary"
-                                                size="small"
-                                                icon={<RollbackOutlined />}
-                                                className="bg-emerald-600 hover:bg-emerald-700 text-xs flex items-center"
-                                            >
-                                                Khôi phục
-                                            </Button>
-                                        </Popconfirm>
-                                    </Tooltip>
-                                </Space>
+                                <RowActionMenu
+                                    size="small"
+                                    items={[
+                                        {
+                                            key: "restore-room",
+                                            label: "Khôi phục phòng",
+                                            icon: <RollbackOutlined className="text-emerald-600" />,
+                                            confirm: {
+                                                title: "Khôi phục phòng vật lý?",
+                                                content: `Khôi phục phòng ${record.roomNumber} về hoạt động bình thường?`,
+                                                okText: "Khôi phục",
+                                            },
+                                            onClick: () => handleRestoreRoom(record.roomId),
+                                        },
+                                    ]}
+                                />
                             );
                         }
 
                         const isCurrentlyActive = record.status !== "INACTIVE";
                         return (
-                            <Space size="middle">
-                                {/* Nút Khóa / Mở khóa phòng */}
-                                <Tooltip
-                                    title={
-                                        isCurrentlyActive
-                                            ? "Khóa phòng (ngừng nhận khách đặt)"
-                                            : "Mở khóa phòng (sẵn sàng đón khách)"
-                                    }
-                                >
-                                    <Popconfirm
-                                        title={isCurrentlyActive ? "Khóa phòng này?" : "Mở khóa phòng này?"}
-                                        description={
-                                            isCurrentlyActive
-                                                ? `Khách hàng sẽ không thể đặt phòng ${record.roomNumber} cho đến khi bạn mở khóa lại.`
-                                                : `Phòng ${record.roomNumber} sẽ sẵn sàng nhận khách đặt.`
-                                        }
-                                        onConfirm={() => handleToggleStatus(record)}
-                                        okText={isCurrentlyActive ? "Khóa phòng" : "Mở khóa"}
-                                        cancelText="Hủy"
-                                    >
-                                        <Button
-                                            type="text"
-                                            size="small"
-                                            className={
-                                                isCurrentlyActive
-                                                    ? "text-amber-500 hover:text-amber-600"
-                                                    : "text-emerald-600 hover:text-emerald-700"
-                                            }
-                                            icon={
-                                                isCurrentlyActive ? (
-                                                    <LockOutlined className="text-base" />
-                                                ) : (
-                                                    <UnlockOutlined className="text-base" />
-                                                )
-                                            }
-                                        />
-                                    </Popconfirm>
-                                </Tooltip>
-
-                                {/* Nút Chỉnh sửa */}
-                                <Tooltip title="Chỉnh sửa số phòng & trạng thái">
-                                    <Button
-                                        type="text"
-                                        size="small"
-                                        icon={<EditOutlined className="text-blue-600 text-base" />}
-                                        onClick={() => handleOpenEditModal(record)}
-                                    />
-                                </Tooltip>
-
-                                {/* Nút Xóa mềm phòng */}
-                                <Tooltip title="Xóa phòng (chuyển vào thùng rác)">
-                                    <Popconfirm
-                                        title="Xác nhận xóa phòng?"
-                                        description={`Bạn có chắc chắn muốn chuyển phòng ${record.roomNumber} vào thùng rác không?`}
-                                        onConfirm={() => handleDeleteRoom(record.roomId)}
-                                        okText="Xóa"
-                                        cancelText="Hủy"
-                                        okButtonProps={{ danger: true }}
-                                    >
-                                        <Button
-                                            type="text"
-                                            danger
-                                            size="small"
-                                            icon={<DeleteOutlined className="text-base" />}
-                                        />
-                                    </Popconfirm>
-                                </Tooltip>
-                            </Space>
+                            <RowActionMenu
+                                size="small"
+                                items={[
+                                    {
+                                        key: "edit-room",
+                                        label: "Chỉnh sửa số phòng",
+                                        icon: <EditOutlined className="text-primary-600" />,
+                                        onClick: () => handleOpenEditModal(record),
+                                    },
+                                    {
+                                        key: "toggle-room",
+                                        label: isCurrentlyActive ? "Bảo trì / Tạm khóa phòng" : "Mở khóa phòng",
+                                        icon: isCurrentlyActive ? (
+                                            <LockOutlined className="text-amber-600" />
+                                        ) : (
+                                            <UnlockOutlined className="text-emerald-600" />
+                                        ),
+                                        confirm: {
+                                            title: isCurrentlyActive ? "Tạm khóa bảo trì phòng này?" : "Mở khóa phòng này?",
+                                            content: isCurrentlyActive
+                                                ? `Khách hàng sẽ không thể đặt phòng ${record.roomNumber} cho đến khi mở khóa lại.`
+                                                : `Phòng ${record.roomNumber} sẽ sẵn sàng đón khách.`,
+                                            okText: isCurrentlyActive ? "Tạm khóa" : "Mở khóa",
+                                            okDanger: isCurrentlyActive,
+                                        },
+                                        onClick: () => handleToggleStatus(record),
+                                    },
+                                    { type: "divider" },
+                                    {
+                                        key: "delete-room",
+                                        label: "Lưu trữ phòng",
+                                        icon: <DeleteOutlined />,
+                                        danger: true,
+                                        confirm: {
+                                            title: "Lưu trữ phòng vật lý?",
+                                            content: `Chuyển phòng ${record.roomNumber} sang danh sách đã lưu trữ (có thể khôi phục sau).`,
+                                            okText: "Lưu trữ",
+                                            okDanger: true,
+                                        },
+                                        onClick: () => handleDeleteRoom(record.roomId),
+                                    },
+                                ]}
+                            />
                         );
                     },
                 },
