@@ -179,6 +179,7 @@ export const approveRefund = async (refundId: number) => {
 
 export const listManagedVouchers = async (params: {
   accommodationId?: number;
+  isDeleted?: boolean;
   page?: number;
   size?: number;
 }): Promise<PagedResponse<VoucherItem>> => {
@@ -198,4 +199,8 @@ export const updateVoucherStatus = async (voucherId: number, status: "ACTIVE" | 
 
 export const deleteVoucher = async (voucherId: number) => {
   return await axios.delete(`/vouchers/${voucherId}`);
+};
+
+export const restoreVoucher = async (voucherId: number) => {
+  return await axios.patch(`/vouchers/${voucherId}/restore`);
 };

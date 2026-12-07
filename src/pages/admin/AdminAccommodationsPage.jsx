@@ -1,42 +1,53 @@
 import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
+    App,
     Table,
     Button,
     Input,
+    Modal,
     Select,
     Tag,
     Image,
-    Space,
-    Popconfirm,
-    notification,
     Card,
     Tooltip,
-    Empty,
 } from "antd";
 import {
     PlusOutlined,
     EyeOutlined,
-    LockOutlined,
-    UnlockOutlined,
+    DeleteOutlined,
+    UndoOutlined,
     ReloadOutlined,
     SearchOutlined,
     HomeOutlined,
     EnvironmentOutlined,
     CheckCircleOutlined,
-    AppstoreOutlined,
+    CloseCircleOutlined,
+    PauseCircleOutlined,
 } from "@ant-design/icons";
 import {
     getAllAccommodations,
     deleteAccommodation,
     restoreAccommodation,
 } from "../../services/AccommodationService";
+import { updateAccommodationApproval } from "../../services/AdminV2Service";
 import { getAllProvinceNames, getDistrictsByProvinceName } from "../../services/LocationService";
 import { ACCOMMODATION_TYPE_CONFIG, getAccommodationTypeConfig } from "../../config/themeConfig";
 import AccommodationModal from "../../components/admin/AccommodationModal";
+import { RowActionMenu } from "../../components/common/RowActionMenu";
+
+const APPROVAL_BADGE = {
+    APPROVED: { label: "Đã duyệt", color: "success" },
+    PENDING: { label: "Chờ duyệt", color: "warning" },
+    REJECTED: { label: "Từ chối", color: "error" },
+    SUSPENDED: { label: "Tạm đình chỉ", color: "volcano" },
+};
 
 const AdminAccommodationsPage = () => {
     const navigate = useNavigate();
+    const { notification } = App.useApp();
+    const [reasonModal, setReasonModal] = useState({ open: false, record: null, status: null, reason: "" });
+    const [reasonSubmitting, setReasonSubmitting] = useState(false);
 
     const [accommodations, setAccommodations] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -159,34 +170,85 @@ const AdminAccommodationsPage = () => {
         setCurrentPage(1);
     };
 
-    const handleToggleLock = async (record) => {
+    const handleToggleSoftDelete = async (record) => {
         try {
             setIsLoading(true);
             if (record.isDeleted) {
                 await restoreAccommodation(record.accommodationId);
                 notification.success({
-                    message: "Khôi phục thành công",
-                    description: `Đã mở khóa và khôi phục hoạt động cho "${record.accommodationName}".`,
+                    title: "Khôi phục thành công",
+                    description: `Đã khôi phục hoạt động cho "${record.accommodationName}".`,
                 });
             } else {
                 await deleteAccommodation(record.accommodationId);
                 notification.success({
-                    message: "Khóa thành công",
-                    description: `Đã khóa cơ sở lưu trú "${record.accommodationName}".`,
+                    title: "Xóa mềm thành công",
+                    description: `Đã chuyển "${record.accommodationName}" sang danh sách đã xóa mềm.`,
                 });
             }
             fetchAccommodations();
         } catch (error) {
-            console.error("Lỗi thay đổi trạng thái khóa/mở khóa:", error);
             notification.error({
-                message: "Thao tác thất bại",
+                title: "Thao tác thất bại",
                 description:
                     error?.response?.data?.message ||
                     error?.message ||
-                    "Không thể thay đổi trạng thái cơ sở lưu trú.",
+                    "Không thể thay đổi trạng thái xóa mềm cơ sở lưu trú.",
             });
         } finally {
             setIsLoading(false);
+        }
+    };
+
+    const handleApproveAccommodation = async (record) => {
+        try {
+            setIsLoading(true);
+            await updateAccommodationApproval(record.accommodationId, "APPROVED");
+            notification.success({
+                title: "Phê duyệt thành công",
+                description: `Cơ sở "${record.accommodationName}" đã được phê duyệt hoạt động.`,
+            });
+            fetchAccommodations();
+        } catch (error) {
+            notification.error({
+                title: "Phê duyệt thất bại",
+                description:
+                    error?.response?.data?.message || error?.message || "Không thể phê duyệt cơ sở lưu trú.",
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    const handleSubmitReasonModal = async () => {
+        const trimmed = (reasonModal.reason || "").trim();
+        if (!trimmed) {
+            notification.warning({
+                title: "Thiếu lý do",
+                description: "Vui lòng nhập lý do trước khi xác nhận.",
+            });
+            return;
+        }
+        try {
+            setReasonSubmitting(true);
+            await updateAccommodationApproval(
+                reasonModal.record.accommodationId,
+                reasonModal.status,
+                trimmed
+            );
+            notification.success({
+                title: reasonModal.status === "SUSPENDED" ? "Đã tạm đình chỉ cơ sở" : "Đã từ chối cơ sở",
+                description: `Đã cập nhật trạng thái cho "${reasonModal.record.accommodationName}".`,
+            });
+            setReasonModal({ open: false, record: null, status: null, reason: "" });
+            fetchAccommodations();
+        } catch (error) {
+            notification.error({
+                title: "Cập nhật thất bại",
+                description: error?.response?.data?.message || error?.message || "Không thể cập nhật trạng thái.",
+            });
+        } finally {
+            setReasonSubmitting(false);
         }
     };
 
@@ -247,15 +309,20 @@ const AdminAccommodationsPage = () => {
                     >
                         {name}
                     </span>
-                    <div className="mt-1">
+                    <div className="mt-1 flex flex-wrap gap-1">
                         {record.isDeleted ? (
-                            <Tag color="error" className="mr-0 text-xs font-medium">
-                                Đã khóa
+                            <Tag color="default" className="mr-0 text-xs font-medium">
+                                Đã xóa mềm
                             </Tag>
                         ) : (
-                            <Tag color="success" className="mr-0 text-xs font-medium">
-                                Hoạt động
-                            </Tag>
+                            (() => {
+                                const badge = APPROVAL_BADGE[record.approvalStatus] || APPROVAL_BADGE.APPROVED;
+                                return (
+                                    <Tag color={badge.color} className="mr-0 text-xs font-medium">
+                                        {badge.label}
+                                    </Tag>
+                                );
+                            })()
                         )}
                     </div>
                 </div>
@@ -335,54 +402,78 @@ const AdminAccommodationsPage = () => {
             },
         },
         {
-            title: "Hành động",
+            title: "Thao tác",
             key: "actions",
-            width: 110,
+            width: 85,
             align: "center",
             fixed: "right",
-            render: (_, record) => (
-                <Space size="small">
-                    <Tooltip title="Xem chi tiết & giám sát hoạt động">
-                        <Button
-                            type="text"
-                            icon={<EyeOutlined className="text-blue-600 text-base" />}
-                            onClick={() => handleViewDetail(record.accommodationId)}
-                        />
-                    </Tooltip>
-
-                    {record.isDeleted ? (
-                        <Tooltip title="Mở khóa / Khôi phục cơ sở lưu trú">
-                            <Popconfirm
-                                title="Mở khóa cơ sở lưu trú"
-                                description={`Khôi phục hoạt động cho "${record.accommodationName}"?`}
-                                onConfirm={() => handleToggleLock(record)}
-                                okText="Mở khóa"
-                                cancelText="Hủy"
-                                okButtonProps={{ type: "primary" }}
-                            >
-                                <Button
-                                    type="text"
-                                    className="text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50"
-                                    icon={<UnlockOutlined className="text-base" />}
-                                />
-                            </Popconfirm>
-                        </Tooltip>
-                    ) : (
-                        <Tooltip title="Khóa cơ sở lưu trú (Xóa mềm)">
-                            <Popconfirm
-                                title="Khóa cơ sở lưu trú"
-                                description={`Bạn có chắc muốn khóa/ngừng hoạt động cơ sở lưu trú "${record.accommodationName}" không?`}
-                                onConfirm={() => handleToggleLock(record)}
-                                okText="Khóa"
-                                cancelText="Hủy"
-                                okButtonProps={{ danger: true }}
-                            >
-                                <Button type="text" danger icon={<LockOutlined className="text-base" />} />
-                            </Popconfirm>
-                        </Tooltip>
-                    )}
-                </Space>
-            ),
+            render: (_, record) => {
+                const approval = record.approvalStatus || "APPROVED";
+                const items = [
+                    {
+                        key: "view",
+                        label: "Xem chi tiết cơ sở",
+                        icon: <EyeOutlined className="text-primary-600" />,
+                        onClick: () => handleViewDetail(record.accommodationId),
+                    },
+                    { type: "divider" },
+                    {
+                        key: "approve",
+                        label: approval === "SUSPENDED" ? "Mở lại / Phê duyệt" : "Phê duyệt cơ sở",
+                        icon: <CheckCircleOutlined className="text-emerald-600" />,
+                        hidden: Boolean(record.isDeleted) || approval === "APPROVED",
+                        confirm: {
+                            title: "Phê duyệt cơ sở lưu trú?",
+                            content: `Cơ sở "${record.accommodationName}" sẽ được hiển thị và mở bán trở lại trên toàn hệ thống.`,
+                            okText: "Phê duyệt",
+                        },
+                        onClick: () => handleApproveAccommodation(record),
+                    },
+                    {
+                        key: "suspend",
+                        label: "Tạm đình chỉ hoạt động",
+                        icon: <PauseCircleOutlined className="text-amber-600" />,
+                        hidden: Boolean(record.isDeleted) || approval !== "APPROVED",
+                        onClick: () =>
+                            setReasonModal({ open: true, record, status: "SUSPENDED", reason: "" }),
+                    },
+                    {
+                        key: "reject",
+                        label: "Từ chối phê duyệt",
+                        icon: <CloseCircleOutlined className="text-rose-600" />,
+                        hidden: Boolean(record.isDeleted) || approval !== "PENDING",
+                        onClick: () =>
+                            setReasonModal({ open: true, record, status: "REJECTED", reason: "" }),
+                    },
+                    { type: "divider" },
+                    record.isDeleted
+                        ? {
+                              key: "restore",
+                              label: "Khôi phục cơ sở",
+                              icon: <UndoOutlined className="text-emerald-600" />,
+                              confirm: {
+                                  title: "Khôi phục cơ sở lưu trú?",
+                                  content: `Đưa "${record.accommodationName}" trở lại danh sách đang quản lý?`,
+                                  okText: "Khôi phục",
+                              },
+                              onClick: () => handleToggleSoftDelete(record),
+                          }
+                        : {
+                              key: "soft-delete",
+                              label: "Xóa mềm cơ sở",
+                              icon: <DeleteOutlined />,
+                              danger: true,
+                              confirm: {
+                                  title: "Xóa mềm cơ sở lưu trú?",
+                                  content: `Cơ sở "${record.accommodationName}" sẽ bị ẩn khỏi danh sách chính (vẫn giữ lịch sử đơn và có thể khôi phục sau).`,
+                                  okText: "Xóa mềm",
+                                  okDanger: true,
+                              },
+                              onClick: () => handleToggleSoftDelete(record),
+                          },
+                ];
+                return <RowActionMenu items={items} />;
+            },
         },
     ];
 
@@ -406,7 +497,7 @@ const AdminAccommodationsPage = () => {
                 </div>
             </div>
 
-            <Card className="border-slate-200 shadow-xs" bodyStyle={{ padding: "16px" }}>
+            <Card className="border-slate-200 shadow-xs" styles={{ body: { padding: "16px" } }}>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-7 gap-3">
                     <div className="lg:col-span-2">
                         <Input
@@ -500,8 +591,8 @@ const AdminAccommodationsPage = () => {
                                 setCurrentPage(1);
                             }}
                             options={[
-                                { value: "ACTIVE", label: "Không khóa" },
-                                { value: "LOCKED", label: "Bị khóa" },
+                                { value: "ACTIVE", label: "Đang quản lý" },
+                                { value: "LOCKED", label: "Đã xóa mềm" },
                                 { value: "ALL", label: "Toàn bộ" },
                             ]}
                         />
@@ -540,6 +631,34 @@ const AdminAccommodationsPage = () => {
                 onClose={() => setIsCreateModalOpen(false)}
                 onSuccess={() => fetchAccommodations()}
             />
+
+            {/* Modal nhập lý do bắt buộc khi Tạm đình chỉ / Từ chối cơ sở */}
+            <Modal
+                open={reasonModal.open}
+                title={
+                    reasonModal.status === "SUSPENDED"
+                        ? "Tạm đình chỉ cơ sở lưu trú"
+                        : "Từ chối phê duyệt cơ sở lưu trú"
+                }
+                okText={reasonModal.status === "SUSPENDED" ? "Xác nhận tạm đình chỉ" : "Xác nhận từ chối"}
+                cancelText="Hủy"
+                okButtonProps={{ danger: true, loading: reasonSubmitting }}
+                onOk={handleSubmitReasonModal}
+                onCancel={() => setReasonModal({ open: false, record: null, status: null, reason: "" })}
+                destroyOnHidden
+            >
+                <p className="text-sm text-slate-600 mb-3">
+                    Cơ sở: <strong className="text-slate-900">{reasonModal.record?.accommodationName}</strong>
+                </p>
+                <Input.TextArea
+                    rows={3}
+                    placeholder="Nhập lý do cụ thể (bắt buộc)..."
+                    value={reasonModal.reason}
+                    onChange={(e) => setReasonModal((prev) => ({ ...prev, reason: e.target.value }))}
+                    maxLength={500}
+                    showCount
+                />
+            </Modal>
         </div>
     );
 };

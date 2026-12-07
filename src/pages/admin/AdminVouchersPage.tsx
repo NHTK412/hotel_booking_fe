@@ -7,23 +7,31 @@ import {
   Input,
   InputNumber,
   Modal,
-  Popconfirm,
   Select,
   Space,
-  Switch,
   Table,
+  Tabs,
   Tag,
 } from "antd";
-import { DeleteOutlined, PlusOutlined, ReloadOutlined } from "@ant-design/icons";
+import {
+  CheckCircleOutlined,
+  DeleteOutlined,
+  PauseCircleOutlined,
+  PlusOutlined,
+  ReloadOutlined,
+  UndoOutlined,
+} from "@ant-design/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createVoucher,
   deleteVoucher,
   listManagedVouchers,
+  restoreVoucher,
   updateVoucherStatus,
   type VoucherItem,
 } from "../../services/AdminV2Service";
 import { extractErrorMessage } from "../../types/api";
+import { RowActionMenu } from "../../components/common/RowActionMenu";
 
 interface AdminVouchersPageProps {
   scopeMode?: "PLATFORM" | "ACCOMMODATION";
@@ -43,16 +51,18 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
   const queryClient = useQueryClient();
   const [page, setPage] = useState(0);
   const [size, setSize] = useState(10);
+  const [isDeletedView, setIsDeletedView] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [form] = Form.useForm();
 
-  const queryKey = ["vouchers", "manage", scopeMode, accommodationId ?? "all", page, size];
+  const queryKey = ["vouchers", "manage", scopeMode, accommodationId ?? "all", isDeletedView, page, size];
   const { data, isLoading, refetch } = useQuery({
     queryKey,
     queryFn: () =>
       listManagedVouchers({
         accommodationId: scopeMode === "ACCOMMODATION" ? accommodationId : undefined,
+        isDeleted: isDeletedView,
         page,
         size,
       }),
@@ -90,14 +100,16 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
     }
   };
 
-  const handleToggleStatus = async (record: VoucherItem, checked: boolean) => {
+  const handleToggleStatus = async (record: VoucherItem, nextStatus: "ACTIVE" | "INACTIVE") => {
     try {
-      await updateVoucherStatus(record.voucherId, checked ? "ACTIVE" : "INACTIVE");
-      notification.success({ message: "Cập nhật trạng thái voucher thành công" });
+      await updateVoucherStatus(record.voucherId, nextStatus);
+      notification.success({
+        title: nextStatus === "ACTIVE" ? "Đã kích hoạt voucher" : "Đã tạm ngưng voucher",
+      });
       refetch();
     } catch (error) {
       notification.error({
-        message: "Không thể đổi trạng thái",
+        title: "Không thể đổi trạng thái",
         description: extractErrorMessage(error),
       });
     }
@@ -106,11 +118,24 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
   const handleDelete = async (record: VoucherItem) => {
     try {
       await deleteVoucher(record.voucherId);
-      notification.success({ message: "Đã xóa mềm voucher" });
-      refetch();
+      notification.success({ title: `Đã xóa mềm mã ${record.code}` });
+      queryClient.invalidateQueries({ queryKey: ["vouchers"] });
     } catch (error) {
       notification.error({
-        message: "Không thể xóa voucher",
+        title: "Không thể xóa voucher",
+        description: extractErrorMessage(error),
+      });
+    }
+  };
+
+  const handleRestore = async (record: VoucherItem) => {
+    try {
+      await restoreVoucher(record.voucherId);
+      notification.success({ title: `Đã khôi phục mã ${record.code}` });
+      queryClient.invalidateQueries({ queryKey: ["vouchers"] });
+    } catch (error) {
+      notification.error({
+        title: "Không thể khôi phục voucher",
         description: extractErrorMessage(error),
       });
     }
@@ -161,26 +186,75 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
-      render: (status: string, rec: VoucherItem) => (
-        <Switch
-          checked={status === "ACTIVE"}
-          checkedChildren="ACTIVE"
-          unCheckedChildren="INACTIVE"
-          onChange={(checked) => handleToggleStatus(rec, checked)}
-        />
-      ),
+      render: (status: string) => {
+        if (isDeletedView) {
+          return <Tag color="default">Đã xóa mềm</Tag>;
+        }
+        return status === "ACTIVE" ? (
+          <Tag color="success">Đang áp dụng</Tag>
+        ) : (
+          <Tag color="warning">Tạm ngưng</Tag>
+        );
+      },
     },
     {
       title: "Thao tác",
       key: "action",
+      width: 90,
+      align: "center" as const,
       render: (_: unknown, rec: VoucherItem) => (
-        <Popconfirm
-          title="Xóa mềm voucher này?"
-          description="Voucher đã có lượt dùng sẽ bị hệ thống chặn xóa (409 VOUCHER_IN_USE)."
-          onConfirm={() => handleDelete(rec)}
-        >
-          <Button type="text" danger icon={<DeleteOutlined />} />
-        </Popconfirm>
+        <RowActionMenu
+          items={
+            isDeletedView
+              ? [
+                  {
+                    key: "restore",
+                    label: "Khôi phục voucher",
+                    icon: <UndoOutlined className="text-emerald-600" />,
+                    confirm: {
+                      title: "Khôi phục mã khuyến mãi?",
+                      content: `Mã "${rec.code}" sẽ được đưa trở lại danh sách đang quản lý.`,
+                      okText: "Khôi phục",
+                    },
+                    onClick: () => handleRestore(rec),
+                  },
+                ]
+              : [
+                  rec.status === "ACTIVE"
+                    ? {
+                        key: "pause",
+                        label: "Tạm ngưng áp dụng",
+                        icon: <PauseCircleOutlined className="text-amber-600" />,
+                        confirm: {
+                          title: "Tạm ngưng mã khuyến mãi?",
+                          content: `Khách hàng sẽ tạm thời không thể áp mã "${rec.code}" cho tới khi kích hoạt lại.`,
+                          okText: "Tạm ngưng",
+                        },
+                        onClick: () => handleToggleStatus(rec, "INACTIVE"),
+                      }
+                    : {
+                        key: "activate",
+                        label: "Kích hoạt lại",
+                        icon: <CheckCircleOutlined className="text-emerald-600" />,
+                        onClick: () => handleToggleStatus(rec, "ACTIVE"),
+                      },
+                  { type: "divider" },
+                  {
+                    key: "delete",
+                    label: "Xóa mềm voucher",
+                    icon: <DeleteOutlined />,
+                    danger: true,
+                    confirm: {
+                      title: "Xóa mềm mã khuyến mãi?",
+                      content: `Mã "${rec.code}" sẽ được chuyển sang danh sách đã xóa và có thể khôi phục sau. Các mã đã có lượt sử dụng sẽ không thể xóa.`,
+                      okText: "Xóa mềm",
+                      okDanger: true,
+                    },
+                    onClick: () => handleDelete(rec),
+                  },
+                ]
+          }
+        />
       ),
     },
   ];
@@ -193,18 +267,32 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
             {scopeMode === "PLATFORM" ? "Quản Lý Voucher Toàn Sàn" : "Quản Lý Voucher Cơ Sở"}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
-            Hỗ trợ trừ quota nguyên tử (FOR UPDATE) và tự động hoàn lượt khi đơn hủy/hết hạn.
+            Quản lý mã khuyến mãi, hạn mức lượt dùng và tự động hoàn lượt khi đơn hủy hoặc hết hạn.
           </p>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
             Làm mới
           </Button>
-          <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
-            Tạo Voucher
-          </Button>
+          {!isDeletedView && (
+            <Button type="primary" icon={<PlusOutlined />} onClick={() => setCreateOpen(true)}>
+              Tạo Voucher
+            </Button>
+          )}
         </Space>
       </div>
+
+      <Tabs
+        activeKey={isDeletedView ? "DELETED" : "ACTIVE"}
+        onChange={(key) => {
+          setIsDeletedView(key === "DELETED");
+          setPage(0);
+        }}
+        items={[
+          { key: "ACTIVE", label: "Đang quản lý" },
+          { key: "DELETED", label: "Đã xóa mềm" },
+        ]}
+      />
 
       <Table
         rowKey="voucherId"

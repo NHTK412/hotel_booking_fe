@@ -2,9 +2,10 @@ import { Button, Flex, Modal, notification, Popconfirm, Spin, Table, Tag, Toolti
 import { useContext, useState } from "react";
 import { globalContext } from "../../context/GlobalContext";
 import { deleteStaff, restoreStaff, patchStaffStatus } from "../../services/UserService";
-import { DeleteOutlined, EyeOutlined, LockOutlined, UnlockOutlined, CheckCircleOutlined, CloseCircleOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EyeOutlined, LockOutlined, UnlockOutlined, CheckCircleOutlined, CloseCircleOutlined, UndoOutlined } from "@ant-design/icons";
 import StaffDetail from "./StaffDetail";
 import { USER_ROLE_CONFIG } from "../../config/themeConfig";
+import { RowActionMenu } from "../common/RowActionMenu";
 
 const StaffTable = ({
     staffPage,
@@ -143,97 +144,78 @@ const StaffTable = ({
             }
         },
         {
-            title: "Hành động",
+            title: "Thao tác",
             key: "action",
             align: "center",
-            width: 150,
+            width: 85,
             render: (_, record) => {
                 if (!isDeleted) {
                     const isCurrentlyActive = record.status !== "INACTIVE";
-
                     return (
-                        <Flex gap="small" justify="center" align="center">
-                            {/* Nút Xem chi tiết */}
-                            <Tooltip title="Xem chi tiết">
-                                <Button color="default" variant="filled" size="small" onClick={() => {
-                                    setIsShowStaffDetail(true);
-                                    setCurrentStaffId(record.id);
-                                }}>
-                                    <EyeOutlined />
-                                </Button>
-                            </Tooltip>
-
-                            {/* Nút Khóa / Mở khóa tại cơ sở này */}
-                            <Tooltip
-                                title={
-                                    isCurrentlyActive
-                                        ? "Tạm khóa nhân viên tại cơ sở"
-                                        : "Mở lại quyền làm việc tại cơ sở"
-                                }
-                            >
-                                <Popconfirm
-                                    title={isCurrentlyActive ? "Tạm khóa quyền làm việc?" : "Mở lại quyền làm việc?"}
-                                    description={
-                                        isCurrentlyActive
+                        <RowActionMenu
+                            items={[
+                                {
+                                    key: "view",
+                                    label: "Xem chi tiết nhân sự",
+                                    icon: <EyeOutlined className="text-primary-600" />,
+                                    onClick: () => {
+                                        setIsShowStaffDetail(true);
+                                        setCurrentStaffId(record.id);
+                                    },
+                                },
+                                {
+                                    key: "toggle-status",
+                                    label: isCurrentlyActive ? "Tạm khóa quyền làm việc" : "Mở lại quyền làm việc",
+                                    icon: isCurrentlyActive ? (
+                                        <LockOutlined className="text-amber-600" />
+                                    ) : (
+                                        <UnlockOutlined className="text-emerald-600" />
+                                    ),
+                                    confirm: {
+                                        title: isCurrentlyActive ? "Tạm khóa quyền làm việc?" : "Mở lại quyền làm việc?",
+                                        content: isCurrentlyActive
                                             ? `Tạm khóa quyền truy cập của "${record.name}" tại cơ sở lưu trú này?`
-                                            : `Mở lại quyền truy cập cho "${record.name}" tại cơ sở lưu trú này?`
-                                    }
-                                    onConfirm={() => handleUnitStatus(record, isCurrentlyActive ? "INACTIVE" : "ACTIVE")}
-                                    okText={isCurrentlyActive ? "Tạm khóa" : "Mở lại"}
-                                    cancelText="Hủy"
-                                    okButtonProps={isCurrentlyActive ? { danger: true } : { type: "primary" }}
-                                >
-                                    <Button
-                                        type="text"
-                                        size="small"
-                                        className={
-                                            isCurrentlyActive
-                                                ? "text-amber-500 hover:text-amber-600"
-                                                : "text-emerald-600 hover:text-emerald-700"
-                                        }
-                                        icon={
-                                            isCurrentlyActive ? (
-                                                <LockOutlined className="text-base" />
-                                            ) : (
-                                                <UnlockOutlined className="text-base" />
-                                            )
-                                        }
-                                    />
-                                </Popconfirm>
-                            </Tooltip>
-
-                            {/* Nút Nghỉ việc */}
-                            <Tooltip title="Cho nghỉ việc">
-                                <Popconfirm
-                                    title="Xác nhận nhân viên nghỉ việc"
-                                    description={`Xác nhận nhân viên "${record.name}" đã nghỉ việc tại cơ sở này? Nhân viên sẽ mất toàn bộ quyền truy cập.`}
-                                    onConfirm={() => handleDeleteStaff(record)}
-                                    okText="Nghỉ việc"
-                                    cancelText="Hủy"
-                                    okButtonProps={{ danger: true }}>
-                                    <Button color="danger" variant="filled" size="small">
-                                        <DeleteOutlined />
-                                    </Button>
-                                </Popconfirm>
-                            </Tooltip>
-                        </Flex >
-                    )
+                                            : `Mở lại quyền truy cập cho "${record.name}" tại cơ sở lưu trú này?`,
+                                        okText: isCurrentlyActive ? "Tạm khóa" : "Mở lại",
+                                        okDanger: isCurrentlyActive,
+                                    },
+                                    onClick: () => handleUnitStatus(record, isCurrentlyActive ? "INACTIVE" : "ACTIVE"),
+                                },
+                                { type: "divider" },
+                                {
+                                    key: "soft-delete",
+                                    label: "Cho nghỉ việc (Xóa mềm)",
+                                    icon: <DeleteOutlined />,
+                                    danger: true,
+                                    confirm: {
+                                        title: "Xác nhận nhân viên nghỉ việc",
+                                        content: `Xác nhận nhân viên "${record.name}" đã nghỉ việc tại cơ sở này? Có thể khôi phục khi đi làm lại.`,
+                                        okText: "Xác nhận",
+                                        okDanger: true,
+                                    },
+                                    onClick: () => handleDeleteStaff(record),
+                                },
+                            ]}
+                        />
+                    );
                 }
-                else {
-                    return (
-                        <Popconfirm
-                            title="Xác nhận khôi phục"
-                            description={`Khôi phục nhân viên "${record.name}" đi làm lại tại cơ sở này?`}
-                            onConfirm={() => handleRestoreStaff(record)}
-                            okText="Khôi phục"
-                            cancelText="Hủy"
-                            okButtonProps={{ type: "primary" }}>
-                            <Button className="!bg-green-600 !border-green-600 !text-white hover:!bg-green-500" size="small">
-                                Khôi phục
-                            </Button>
-                        </Popconfirm >
-                    )
-                }
+                return (
+                    <RowActionMenu
+                        items={[
+                            {
+                                key: "restore",
+                                label: "Khôi phục làm việc",
+                                icon: <UndoOutlined className="text-emerald-600" />,
+                                confirm: {
+                                    title: "Xác nhận khôi phục",
+                                    content: `Khôi phục nhân viên "${record.name}" đi làm lại tại cơ sở này?`,
+                                    okText: "Khôi phục",
+                                },
+                                onClick: () => handleRestoreStaff(record),
+                            },
+                        ]}
+                    />
+                );
             }
         }
     ];
