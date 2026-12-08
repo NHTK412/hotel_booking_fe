@@ -26,6 +26,7 @@ const Navigation = ({ collapsed }) => {
     useEffect(() => {
         const forbiddenForReceptionist = [
             '/host/dashboard',
+            '/host/bookings',
             '/host/staff',
             '/host/vouchers',
             '/host/refunds',

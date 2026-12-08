@@ -57,8 +57,8 @@ const ManagerWalletPage: React.FC = () => {
   const ctx = useContext(globalContext);
   const currentHotel = ctx?.currentHotel || ctx?.listHotel?.[0] || null;
   const accommodationId = currentHotel?.accommodationId;
-  const userRole = ctx?.userInfo?.role;
-  const canCreateWithdrawal = userRole === "ROLE_HOST" || userRole === "ROLE_ADMIN";
+  const activeRole = ctx?.activeRole;
+  const canCreateWithdrawal = activeRole === "ROLE_HOST" || activeRole === "ROLE_ADMIN";
 
   const [withdrawModalOpen, setWithdrawModalOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
