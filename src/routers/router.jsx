@@ -18,10 +18,12 @@ import AdminHostsPage from "../pages/admin/AdminHostsPage";
 import AdminLocationsPage from "../pages/admin/AdminLocationsPage";
 import AdminVouchersPage from "../pages/admin/AdminVouchersPage";
 import AdminRefundsPage from "../pages/admin/AdminRefundsPage";
+import AdminWithdrawalsPage from "../pages/admin/AdminWithdrawalsPage";
 import AdminAuditLogsPage from "../pages/admin/AdminAuditLogsPage";
 import AdminReviewsModerationPage from "../pages/admin/AdminReviewsModerationPage";
 import ManagerVouchersPage from "../pages/manager/ManagerVouchersPage";
 import ManagerRefundsPage from "../pages/manager/ManagerRefundsPage";
+import ManagerWalletPage from "../pages/manager/ManagerWalletPage";
 import ManagerNotificationsPage from "../pages/manager/ManagerNotificationsPage";
 import ReceptionDeskPage from "../pages/reception/ReceptionDeskPage";
 
@@ -86,6 +88,10 @@ const router = createBrowserRouter([
                 element: <AdminRefundsPage />,
             },
             {
+                path: "withdrawals",
+                element: <AdminWithdrawalsPage />,
+            },
+            {
                 path: "reviews",
                 element: <AdminReviewsModerationPage />,
             },
@@ -137,6 +143,10 @@ const router = createBrowserRouter([
             {
                 path: "refunds",
                 element: <ManagerRefundsPage />,
+            },
+            {
+                path: "wallet",
+                element: <ManagerWalletPage />,
             },
             {
                 path: "notifications",

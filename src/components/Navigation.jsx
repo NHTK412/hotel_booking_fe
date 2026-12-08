@@ -9,6 +9,7 @@ import {
     PieChartOutlined,
     TeamOutlined,
     UserOutlined,
+    WalletOutlined,
 } from '@ant-design/icons';
 import { Menu } from 'antd';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -26,6 +27,7 @@ const Navigation = ({ collapsed }) => {
             '/host/staff',
             '/host/vouchers',
             '/host/refunds',
+            '/host/wallet',
             '/host/rooms',
         ];
         if (
@@ -53,6 +55,7 @@ const Navigation = ({ collapsed }) => {
         { key: '/host/staff', icon: <TeamOutlined />, label: 'Quản Lý Nhân Sự' },
         { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Voucher Cơ Sở' },
         { key: '/host/refunds', icon: <DollarOutlined />, label: 'Hoàn Tiền' },
+        { key: '/host/wallet', icon: <WalletOutlined />, label: 'Ví Cơ Sở & Rút Tiền' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
