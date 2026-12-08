@@ -204,3 +204,33 @@ export const deleteVoucher = async (voucherId: number) => {
 export const restoreVoucher = async (voucherId: number) => {
   return await axios.patch(`/vouchers/${voucherId}/restore`);
 };
+
+export type VoucherGiftTargetType =
+  | "ALL_CUSTOMERS"
+  | "FAVORITED_CUSTOMERS"
+  | "PAST_GUESTS"
+  | "SPECIFIC_EMAILS";
+
+export interface GiftVoucherPayload {
+  targetType: VoucherGiftTargetType;
+  emails?: string[];
+}
+
+export interface GiftVoucherResult {
+  voucherCode: string;
+  totalTargets: number;
+  giftedCount: number;
+  skippedAlreadyOwned: number;
+  notFoundEmails: string[];
+}
+
+export const giftVoucherToUsers = async (
+  voucherId: number,
+  payload: GiftVoucherPayload
+): Promise<GiftVoucherResult> => {
+  const res = (await axios.post(
+    `/vouchers/${voucherId}/gift`,
+    payload
+  )) as unknown as ApiResponse<GiftVoucherResult>;
+  return res.data;
+};

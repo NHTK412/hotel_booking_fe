@@ -25,7 +25,9 @@ export interface WalletTransactionItem {
     | "REFUND_CREDIT"
     | "WITHDRAWAL_LOCK"
     | "WITHDRAWAL_COMPLETE"
-    | "WITHDRAWAL_REJECT_UNLOCK";
+    | "WITHDRAWAL_REJECT_UNLOCK"
+    | "WALKIN_VNPAY_CREDIT"
+    | "PLATFORM_SUBSIDY";
   direction: "CREDIT" | "DEBIT";
   amount: number;
   balanceBefore: number;
@@ -78,6 +80,8 @@ export const WALLET_TX_TYPE_LABELS: Record<string, { label: string; color: strin
   WITHDRAWAL_LOCK: { label: "Tạm khóa chờ rút tiền", color: "orange" },
   WITHDRAWAL_COMPLETE: { label: "Hoàn tất rút tiền", color: "purple" },
   WITHDRAWAL_REJECT_UNLOCK: { label: "Hoàn lại do từ chối rút", color: "geekblue" },
+  WALKIN_VNPAY_CREDIT: { label: "Thu tại quầy (VNPay QR)", color: "lime" },
+  PLATFORM_SUBSIDY: { label: "Trợ giá mã khuyến mãi sàn", color: "magenta" },
 };
 
 export const WITHDRAWAL_STATUS_LABELS: Record<string, { label: string; color: string }> = {
