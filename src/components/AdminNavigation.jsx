@@ -1,5 +1,6 @@
 import {
     AuditOutlined,
+    BankOutlined,
     DollarOutlined,
     EnvironmentOutlined,
     GiftOutlined,
@@ -50,6 +51,11 @@ const AdminNavigation = ({ collapsed }) => {
             key: "/admin/refunds",
             icon: <DollarOutlined />,
             label: "Đối Soát Hoàn Tiền",
+        },
+        {
+            key: "/admin/withdrawals",
+            icon: <BankOutlined />,
+            label: "Duyệt Rút Tiền & Hoa Hồng",
         },
         {
             key: "/admin/reviews",
