@@ -51,6 +51,7 @@ import { USER_ROLE_CONFIG, getAccommodationTypeConfig } from "../../config/theme
 import CreateHostModal from "../../components/admin/CreateHostModal";
 import HostDetailModal from "../../components/admin/HostDetailModal";
 import { RowActionMenu } from "../../components/common/RowActionMenu";
+import { ArchiveViewTabs } from "../../components/common/ArchiveViewTabs";
 
 const ROLE_FILTER_OPTIONS = [
     { value: "ALL", label: "Tất cả vai trò" },
@@ -782,36 +783,17 @@ const AdminHostsPage = () => {
             </Row>
 
             {/* Filter Section & Tabs */}
-            <Card className="border-slate-200 shadow-xs" bodyStyle={{ padding: "16px" }}>
-                {/* Tabs chuyển đổi giữa Danh sách hoạt động và Thùng rác */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-2 border-b border-slate-100">
-                    <Tabs
-                        activeKey={isDeletedView ? "DELETED" : "ACTIVE"}
-                        onChange={(key) => {
-                            setIsDeletedView(key === "DELETED");
-                            setCurrentPage(1);
-                        }}
-                        className="mb-0"
-                        items={[
-                            {
-                                key: "ACTIVE",
-                                label: (
-                                    <span className="font-medium flex items-center gap-2">
-                                        <TeamOutlined /> Danh Sách Host / Quản Lý
-                                    </span>
-                                ),
-                            },
-                            {
-                                key: "DELETED",
-                                label: (
-                                    <span className="font-medium flex items-center gap-2 text-rose-600">
-                                        <DeleteOutlined /> Thùng Rác (Đã Xóa)
-                                    </span>
-                                ),
-                            },
-                        ]}
-                    />
-                </div>
+            <Card className="border-slate-200 shadow-xs" styles={{ body: { padding: "16px" } }}>
+                <ArchiveViewTabs
+                    isArchived={isDeletedView}
+                    onChange={(archived) => {
+                        setIsDeletedView(archived);
+                        setCurrentPage(1);
+                    }}
+                    activeLabel="Đang quản lý"
+                    archivedLabel="Đã lưu trữ"
+                    activeIcon={<TeamOutlined />}
+                />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
                     <div>

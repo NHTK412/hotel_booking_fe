@@ -385,31 +385,46 @@ const RoomTypeDetail = ({ isShow, setIsShow, roomTypeSelected, onUpdate }) => {
                                                             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1.5">
                                                                 Ảnh đại diện
                                                             </span>
-                                                            <div className="w-full h-52 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-2xs">
-                                                                <Image
-                                                                    src={isEditting ? image?.url : roomTypeDetail.image}
-                                                                    alt={isEditting ? (name || "Ảnh đại diện") : roomTypeDetail.name}
-                                                                    width="100%"
-                                                                    height="100%"
-                                                                    style={{ objectFit: "cover" }}
-                                                                    fallback="https://placehold.co/400x300?text=Image+Error"
-                                                                />
-                                                            </div>
-                                                            {isEditting && (
-                                                                <div className="mb-5">
-                                                                </div>
-                                                            )}
-                                                            {isEditting && (
+                                                            {isEditting ? (
                                                                 <Upload
+                                                                    accept="image/*"
                                                                     showUploadList={false}
                                                                     beforeUpload={() => false}
                                                                     onChange={handleChangeImage}
-                                                                    className="w-full mt-2"
+                                                                    className="block w-full [&_.ant-upload]:!block [&_.ant-upload]:!w-full"
                                                                 >
-                                                                    <Button icon={<UploadOutlined />} block>
-                                                                        Đổi ảnh đại diện
-                                                                    </Button>
+                                                                    <div className="group relative w-full h-52 rounded-xl overflow-hidden border border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/40 flex items-center justify-center cursor-pointer transition-colors">
+                                                                        {image?.url ? (
+                                                                            <>
+                                                                                <img
+                                                                                    src={image.url}
+                                                                                    alt={name || "Ảnh đại diện"}
+                                                                                    className="w-full h-full object-cover"
+                                                                                />
+                                                                                <div className="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-medium gap-1.5">
+                                                                                    <UploadOutlined className="text-xl" />
+                                                                                    <span>Nhấn để đổi ảnh đại diện</span>
+                                                                                </div>
+                                                                            </>
+                                                                        ) : (
+                                                                            <div className="flex flex-col items-center text-slate-500 group-hover:text-blue-600 text-xs transition-colors">
+                                                                                <PlusOutlined className="text-xl mb-1.5" />
+                                                                                <span className="font-medium">Chọn ảnh đại diện</span>
+                                                                            </div>
+                                                                        )}
+                                                                    </div>
                                                                 </Upload>
+                                                            ) : (
+                                                                <div className="w-full h-52 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-2xs">
+                                                                    <Image
+                                                                        src={roomTypeDetail.image}
+                                                                        alt={roomTypeDetail.name}
+                                                                        width="100%"
+                                                                        height="100%"
+                                                                        style={{ objectFit: "cover" }}
+                                                                        fallback="https://placehold.co/400x300?text=Image+Error"
+                                                                    />
+                                                                </div>
                                                             )}
                                                         </div>
 

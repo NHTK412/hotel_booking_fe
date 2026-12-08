@@ -2,7 +2,8 @@ import { Button, Modal, Switch } from "antd";
 import CreateStaff from "./CreateStaff";
 import { useState } from "react";
 import AddStaff from "./AddStaff";
-import { UserAddOutlined } from "@ant-design/icons";
+import { TeamOutlined, UserAddOutlined } from "@ant-design/icons";
+import { ArchiveViewTabs } from "../common/ArchiveViewTabs";
 
 const StaffHeader = ({ currentPageSize, currentPage, fetchStaffByHotel, isDeleted, setIsDeleted }) => {
 
@@ -12,19 +13,22 @@ const StaffHeader = ({ currentPageSize, currentPage, fetchStaffByHotel, isDelete
 
 
     return (
-        <div className="flex flex-row justify-between">
-            <div className="flex flex-row gap-4 items-center mb-5">
-                <h2 className="text-2xl font-medium">Danh sách nhân viên</h2>
-                <Switch checked={isDeleted} onChange={(checked) => setIsDeleted(checked)} checkedChildren="Đã nghỉ việc" unCheckedChildren="Đang làm việc" />
-            </div>
-            {
-                !isDeleted && (
-                    <Button color="primary" variant="solid" onClick={() => setIsShowCreateStaff(true)}>
-                        {/* Thêm nhân viên */}
-                        <UserAddOutlined />
+        <div>
+            <div className="flex flex-row items-center justify-between mb-3">
+                <h2 className="text-2xl font-bold text-slate-800 m-0">Danh sách nhân viên</h2>
+                {!isDeleted && (
+                    <Button type="primary" icon={<UserAddOutlined />} onClick={() => setIsShowCreateStaff(true)}>
+                        Thêm nhân viên
                     </Button>
-                )
-            }
+                )}
+            </div>
+            <ArchiveViewTabs
+                isArchived={isDeleted}
+                onChange={(archived) => setIsDeleted(archived)}
+                activeLabel="Đang làm việc"
+                archivedLabel="Đã nghỉ việc (Lưu trữ)"
+                activeIcon={<TeamOutlined />}
+            />
             <Modal
                 title="Thông Tin Nhân Viên"
                 open={isShowCreateStaff}

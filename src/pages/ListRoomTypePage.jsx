@@ -10,6 +10,7 @@ import {
     DeleteOutlined,
 } from "@ant-design/icons";
 import RoomTypeTable from "../components/room-types/RoomTypeTable";
+import { ArchiveViewTabs } from "../components/common/ArchiveViewTabs";
 import HeaderListRoom from "../components/room-types/HeaderListRoom";
 import { globalContext } from "../context/GlobalContext";
 import { getHostRoomTypes } from "../services/RoomService";
@@ -196,37 +197,18 @@ const ListRoomTypePage = () => {
             </Row>
 
             {/* Thanh Tab Trạng Thái, Tìm Kiếm & Bảng Dữ Liệu */}
-            <Card className="border-slate-200 shadow-xs" bodyStyle={{ padding: "16px" }}>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-2 border-b border-slate-100">
-                    <Tabs
-                        activeKey={isDeletedView ? "DELETED" : "ACTIVE"}
-                        onChange={(key) => {
-                            setIsDeletedView(key === "DELETED");
-                            setCurrentPage(0);
-                        }}
-                        className="mb-0"
-                        items={[
-                            {
-                                key: "ACTIVE",
-                                label: (
-                                    <span className="flex items-center gap-1.5 font-semibold">
-                                        <CheckCircleOutlined className="text-emerald-500" />
-                                        Đang hoạt động
-                                    </span>
-                                ),
-                            },
-                            {
-                                key: "DELETED",
-                                label: (
-                                    <span className="flex items-center gap-1.5 font-semibold">
-                                        <DeleteOutlined className="text-rose-500" />
-                                        Đã xóa
-                                    </span>
-                                ),
-                            },
-                        ]}
-                    />
-
+            <Card className="border-slate-200 shadow-xs" styles={{ body: { padding: "16px" } }}>
+                <ArchiveViewTabs
+                    isArchived={isDeletedView}
+                    onChange={(archived) => {
+                        setIsDeletedView(archived);
+                        setCurrentPage(0);
+                    }}
+                    activeLabel="Đang quản lý"
+                    archivedLabel="Đã lưu trữ"
+                    activeIcon={<AppstoreOutlined />}
+                />
+                <div className="flex justify-end mb-4">
                     <div className="w-full sm:w-72">
                         <Input
                             placeholder="Tìm kiếm theo tên loại phòng..."

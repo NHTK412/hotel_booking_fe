@@ -17,7 +17,7 @@ Hệ thống kế thừa và nâng cấp bảng màu **Trust Blue + Slate + Ambe
   - Cấu trúc menu trong `RowActionMenu` phân 3 nhóm rõ ràng bằng đường kẻ (`divider`):
     1. **Nhóm Xem / Chỉnh sửa:** Xem chi tiết, Chỉnh sửa thông tin/giá.
     2. **Nhóm Trạng thái vận hành (Lớp 1 — Tạm ngưng ngắn hạn, vẫn giữ ở bảng chính):** *Tạm ngưng / Bảo trì / Tạm đình chỉ* (`ACTIVE` ↔ `INACTIVE` hoặc `approvalStatus` — bắt buộc Modal nhập lý do khi Từ chối/Tạm đình chỉ cơ sở).
-    3. *(Đường kẻ phân cách)* **Nhóm Lưu trữ / Ngừng sử dụng (Lớp 2 — cất khỏi bảng chính, bảo toàn dữ liệu lịch sử):** Dùng ngôn ngữ nghiệp vụ thuần Việt thay cho từ kỹ thuật *"Xóa mềm"* / *"Thùng rác"* (*Lưu trữ cơ sở*, *Lưu trữ tài khoản*, *Cho nghỉ việc*, *Lưu trữ loại phòng / phòng*, *Lưu trữ voucher* + tab/lọc *"Đã lưu trữ"* kèm nút *Khôi phục* có `Modal.confirm`). Tuyệt đối không xóa cứng dữ liệu nghiệp vụ.
+    3. *(Đường kẻ phân cách)* **Nhóm Lưu trữ / Ngừng sử dụng (Lớp 2 — cất khỏi bảng chính, bảo toàn dữ liệu lịch sử):** Dùng ngôn ngữ nghiệp vụ thuần Việt thay cho từ kỹ thuật *"Xóa mềm"* / *"Thùng rác"* (*Lưu trữ cơ sở*, *Lưu trữ tài khoản*, *Cho nghỉ việc*, *Lưu trữ loại phòng / phòng*, *Lưu trữ voucher*). Mọi màn có lưu trữ **bắt buộc** dùng thanh chuyển đổi Tab thống nhất **`ArchiveViewTabs`** (`src/components/common/ArchiveViewTabs.tsx`) với 2 tab *"Đang quản lý"* | *"Đã lưu trữ"* (không dùng Switch hay Select rời) kèm nút *Khôi phục* có `Modal.confirm`. Tuyệt đối không xóa cứng dữ liệu nghiệp vụ.
 
 ---
 
