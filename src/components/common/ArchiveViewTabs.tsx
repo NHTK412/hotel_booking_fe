@@ -39,7 +39,7 @@ export const ArchiveViewTabs: React.FC<ArchiveViewTabsProps> = ({
           {
             key: "ACTIVE",
             label: (
-              <span className="font-medium flex items-center gap-2">
+              <span className="font-medium inline-flex items-center gap-1.5 [&_.anticon]:!me-0 [&_.anticon]:!mr-0">
                 {activeIcon}
                 <span>
                   {activeLabel}
@@ -51,7 +51,7 @@ export const ArchiveViewTabs: React.FC<ArchiveViewTabsProps> = ({
           {
             key: "ARCHIVED",
             label: (
-              <span className="font-medium flex items-center gap-2 text-rose-600">
+              <span className="font-medium inline-flex items-center gap-1.5 text-rose-600 [&_.anticon]:!me-0 [&_.anticon]:!mr-0">
                 {archivedIcon}
                 <span>
                   {archivedLabel}

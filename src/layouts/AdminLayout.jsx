@@ -10,6 +10,7 @@ import {
 import { Outlet } from "react-router-dom";
 import AdminNavigation from "../components/AdminNavigation";
 import { globalContext } from "../context/GlobalContext";
+import { USER_ROLE_CONFIG } from "../config/themeConfig";
 
 const { Header, Sider, Content } = Layout;
 
@@ -62,8 +63,12 @@ const AdminLayout = () => {
                     </div>
 
                     <div className="flex items-center gap-4">
-                        <Tag color="error" className="font-semibold px-2 py-0.5" icon={<CrownFilled />}>
-                            ROLE_ADMIN
+                        <Tag
+                            color={USER_ROLE_CONFIG.ROLE_ADMIN.tagColor}
+                            className="font-semibold px-2.5 py-0.5 text-xs m-0"
+                            icon={<CrownFilled />}
+                        >
+                            {USER_ROLE_CONFIG.ROLE_ADMIN.label}
                         </Tag>
 
                         <div className="flex items-center gap-2">
@@ -73,7 +78,7 @@ const AdminLayout = () => {
                                 className="bg-blue-600 border border-slate-200 shadow-xs"
                             />
                             <span className="text-sm font-medium text-slate-700 hidden md:inline">
-                                {userInfo?.name || "Administrator"}
+                                {userInfo?.name || "Quản trị viên"}
                             </span>
                         </div>
 
