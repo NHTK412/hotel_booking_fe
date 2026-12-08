@@ -6,6 +6,7 @@ import {
     GiftOutlined,
     HomeOutlined,
     LogoutOutlined,
+    MessageOutlined,
     PieChartOutlined,
     SafetyCertificateOutlined,
     TeamOutlined,
@@ -30,27 +31,27 @@ const AdminNavigation = ({ collapsed }) => {
         {
             key: "/admin/accommodations",
             icon: <HomeOutlined />,
-            label: "Quản Lý Khách Sạn",
+            label: "Cơ Sở Lưu Trú",
         },
         {
             key: "/admin/hosts",
             icon: <TeamOutlined />,
-            label: "Cấp Tài Khoản Host",
+            label: "Chủ Khách Sạn",
         },
         {
             key: "/admin/locations",
             icon: <EnvironmentOutlined />,
-            label: "Địa Bàn & Tọa Độ",
+            label: "Địa Bàn & Bản Đồ",
         },
         {
             key: "/admin/vouchers",
             icon: <GiftOutlined />,
-            label: "Voucher Toàn Sàn",
+            label: "Mã Giảm Giá Toàn Sàn",
         },
         {
             key: "/admin/refunds",
             icon: <DollarOutlined />,
-            label: "Đối Soát Hoàn Tiền",
+            label: "Duyệt Hoàn Tiền",
         },
         {
             key: "/admin/withdrawals",
@@ -60,17 +61,22 @@ const AdminNavigation = ({ collapsed }) => {
         {
             key: "/admin/reviews",
             icon: <SafetyCertificateOutlined />,
-            label: "Kiểm Duyệt & Phê Duyệt",
+            label: "Kiểm Duyệt Nội Dung",
+        },
+        {
+            key: "/admin/feedbacks",
+            icon: <MessageOutlined />,
+            label: "Phản Hồi Tại Quầy",
         },
         {
             key: "/admin/audit-logs",
             icon: <AuditOutlined />,
-            label: "Nhật Ký Kiểm Toán",
+            label: "Nhật Ký Hoạt Động",
         },
         {
             key: "/admin/profile",
             icon: <UserOutlined />,
-            label: "Hồ Sơ Admin",
+            label: "Hồ Sơ Cá Nhân",
         },
         {
             type: "divider",

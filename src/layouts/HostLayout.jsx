@@ -4,12 +4,12 @@ import {
     MenuFoldOutlined,
     MenuUnfoldOutlined,
     UserOutlined,
-    LogoutOutlined,
-    ShopOutlined
+    LogoutOutlined
 } from "@ant-design/icons";
 import { Outlet } from "react-router-dom";
 import Navigation from "../components/Navigation";
 import SelectHotel from "../components/SelectHotel";
+import vntravelLogo from "../assets/vntravel-logo.svg";
 import { globalContext } from "../context/GlobalContext";
 
 const { Header, Sider, Content } = Layout;
@@ -21,7 +21,6 @@ const HostLayout = () => {
         userInfo,
         listHotel,
         selectedAccommodationId,
-        currentHotel,
         isCurrentReceptionist,
         handleLogout
     } = useContext(globalContext);
@@ -38,26 +37,20 @@ const HostLayout = () => {
                 theme="light"
                 className="border-r border-slate-200"
             >
-                <div className="flex items-center justify-center h-16 border-b border-slate-100 gap-2 px-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center text-white font-bold text-sm shadow-sm shrink-0">
-                        <ShopOutlined />
-                    </div>
+                <div className={`flex items-center h-16 border-b border-slate-100 gap-2.5 ${collapsed ? "justify-center px-2" : "justify-start px-4"}`}>
+                    <img
+                        src={vntravelLogo}
+                        alt="VnTravel Portal"
+                        className="w-9 h-9 rounded-lg shadow-sm shrink-0"
+                    />
                     {!collapsed && (
-                        <div className="flex flex-col overflow-hidden">
-                            <span className="font-bold text-slate-800 text-sm tracking-wide truncate">
-                                {selectedAccommodationId && currentHotel ? currentHotel.accommodationName : "Tất Cả Cơ Sở"}
+                        <div className="flex flex-col min-w-0 leading-tight">
+                            <span className="font-bold text-slate-900 text-sm tracking-tight truncate">
+                                VnTravel Portal
                             </span>
-                            <div className="flex items-center gap-1 mt-0.5">
-                                {isCurrentReceptionist ? (
-                                    <Tag color="orange" className="text-[10px] leading-[16px] px-1.5 py-0 m-0 font-medium">
-                                        LỄ TÂN
-                                    </Tag>
-                                ) : (
-                                    <Tag color="blue" className="text-[10px] leading-[16px] px-1.5 py-0 m-0 font-medium">
-                                        {!selectedAccommodationId ? "QUẢN LÝ TẤT CẢ" : "QUẢN LÝ"}
-                                    </Tag>
-                                )}
-                            </div>
+                            <span className={`text-xs font-medium mt-0.5 truncate ${isCurrentReceptionist ? "text-amber-600" : "text-primary-600"}`}>
+                                {isCurrentReceptionist ? "Trang lễ tân" : "Trang quản lý cơ sở"}
+                            </span>
                         </div>
                     )}
                 </div>

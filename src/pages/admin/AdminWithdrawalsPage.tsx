@@ -256,11 +256,9 @@ const AdminWithdrawalsPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Duyệt Rút Tiền & Cài Đặt Hoa Hồng Sàn
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Duyệt Rút Tiền & Hoa Hồng</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Phê duyệt lệnh rút tiền từ Ví Khách hàng / Cơ sở lưu trú kèm ảnh chứng từ và cấu hình tỷ lệ chiết khấu sàn.
+            Phê duyệt lệnh rút tiền kèm chứng từ chuyển khoản và cài đặt hoa hồng sàn.
           </p>
         </div>
         <Space>

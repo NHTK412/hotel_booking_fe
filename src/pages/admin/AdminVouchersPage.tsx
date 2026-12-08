@@ -143,7 +143,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
 
   const columns = [
     {
-      title: "Mã Voucher",
+      title: "Mã giảm giá",
       dataIndex: "code",
       key: "code",
       render: (code: string) => <Tag color="purple" className="font-mono font-bold">{code}</Tag>,
@@ -154,9 +154,9 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       key: "scope",
       render: (scope: string, rec: VoucherItem) =>
         scope === "PLATFORM" ? (
-          <Tag color="blue">Toàn sàn (PLATFORM)</Tag>
+          <Tag color="blue">Toàn sàn</Tag>
         ) : (
-          <Tag color="cyan">{rec.accommodationName || `KS #${rec.accommodationId}`}</Tag>
+          <Tag color="cyan">{rec.accommodationName || `Cơ sở #${rec.accommodationId}`}</Tag>
         ),
     },
     {
@@ -174,7 +174,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       render: (v: number) => formatVND(v),
     },
     {
-      title: "Lượt dùng (Quota)",
+      title: "Lượt sử dụng",
       key: "quota",
       render: (_: unknown, rec: VoucherItem) => (
         <span className="font-mono">
@@ -264,7 +264,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 m-0">
-            {scopeMode === "PLATFORM" ? "Quản Lý Voucher Toàn Sàn" : "Quản Lý Voucher Cơ Sở"}
+            {scopeMode === "PLATFORM" ? "Mã Giảm Giá Toàn Sàn" : "Mã Giảm Giá Cơ Sở"}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Quản lý mã khuyến mãi, hạn mức lượt dùng và tự động hoàn lượt khi đơn hủy hoặc hết hạn.

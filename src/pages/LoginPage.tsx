@@ -10,6 +10,7 @@ import {
 } from "@ant-design/icons";
 import { useNavigate } from "react-router-dom";
 import loginHeroImg from "../assets/login-hero.jpg";
+import vntravelLogo from "../assets/vntravel-logo.svg";
 import { login } from "../services/AuthService";
 import { getMyAccommodations } from "../services/AccommodationService";
 import { globalContext } from "../context/GlobalContext";
@@ -189,11 +190,18 @@ const LoginPage: React.FC = () => {
           className="absolute inset-0 bg-gradient-to-br from-primary-900/95 via-primary-800/80 to-primary-900/65"
         />
 
-        {/* Brand Header gọn gàng (không khung vuông logo thừa) */}
-        <div className="relative z-10">
-          <div className="text-lg font-bold tracking-tight text-white">VnTravel Hospitality</div>
-          <div className="text-xs font-medium text-primary-200 tracking-wide uppercase mt-0.5">
-            Cổng quản trị &amp; vận hành lưu trú
+        {/* Brand Header đồng bộ logo VnTravel */}
+        <div className="relative z-10 flex items-center gap-3">
+          <img
+            src={vntravelLogo}
+            alt="VnTravel"
+            className="w-10 h-10 rounded-xl shadow-md ring-1 ring-white/25 shrink-0"
+          />
+          <div>
+            <div className="text-lg font-bold tracking-tight text-white">VnTravel Hospitality</div>
+            <div className="text-xs font-medium text-primary-200 tracking-wide uppercase mt-0.5">
+              Cổng quản trị &amp; vận hành lưu trú
+            </div>
           </div>
         </div>
 
@@ -235,9 +243,16 @@ const LoginPage: React.FC = () => {
       <section className="md:col-span-7 lg:col-span-6 flex flex-col justify-center bg-surface-card px-6 py-10 sm:px-12 lg:px-16 overflow-x-hidden">
         <div className="w-full max-w-lg mx-auto">
           {/* Header gọn cho Mobile */}
-          <div className="mb-8 md:hidden">
-            <div className="text-lg font-bold text-primary-600">VnTravel Hospitality</div>
-            <div className="text-sm text-slate-500">Cổng quản trị &amp; vận hành lưu trú</div>
+          <div className="mb-8 md:hidden flex items-center gap-3">
+            <img
+              src={vntravelLogo}
+              alt="VnTravel"
+              className="w-10 h-10 rounded-xl shadow-sm shrink-0"
+            />
+            <div>
+              <div className="text-lg font-bold text-primary-600">VnTravel Hospitality</div>
+              <div className="text-sm text-slate-500">Cổng quản trị &amp; vận hành lưu trú</div>
+            </div>
           </div>
 
           {viewMode === "login" ? (

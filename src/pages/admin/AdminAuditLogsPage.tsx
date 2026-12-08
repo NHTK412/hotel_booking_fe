@@ -85,14 +85,14 @@ const AdminAuditLogsPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">Nhật Ký Kiểm Toán (Audit Logs)</h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Nhật Ký Hoạt Động</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Lưu trữ bất biến (append-only) toàn bộ thao tác nhạy cảm kèm before_state / after_state và trace_id.
+            Tra cứu lịch sử thao tác quản trị và đối chiếu dữ liệu trước và sau thay đổi.
           </p>
         </div>
         <Space wrap>
           <Input
-            placeholder="Lọc action (VD: APPROVE_REFUND)"
+            placeholder="Tìm theo mã thao tác..."
             value={action}
             onChange={(e) => {
               setAction(e.target.value);
@@ -111,12 +111,13 @@ const AdminAuditLogsPage: React.FC = () => {
               setPage(0);
             }}
             options={[
-              { value: "ACCOMMODATION", label: "ACCOMMODATION" },
-              { value: "BOOKING", label: "BOOKING" },
-              { value: "REFUND", label: "REFUND" },
-              { value: "REVIEW", label: "REVIEW" },
-              { value: "ROOM_TYPE", label: "ROOM_TYPE" },
-              { value: "ROOM", label: "ROOM" },
+              { value: "ACCOMMODATION", label: "Cơ sở lưu trú" },
+              { value: "BOOKING", label: "Đơn đặt phòng" },
+              { value: "REFUND", label: "Hoàn tiền" },
+              { value: "WITHDRAWAL", label: "Rút tiền" },
+              { value: "REVIEW", label: "Đánh giá" },
+              { value: "ROOM_TYPE", label: "Loại phòng" },
+              { value: "ROOM", label: "Phòng" },
             ]}
           />
           <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
@@ -143,7 +144,7 @@ const AdminAuditLogsPage: React.FC = () => {
       />
 
       <Modal
-        title={`Chi tiết Audit Log #${selectedLog?.auditId ?? ""}`}
+        title={`Chi tiết nhật ký #${selectedLog?.auditId ?? ""}`}
         open={Boolean(selectedLog)}
         onCancel={() => setSelectedLog(null)}
         footer={[

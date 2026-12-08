@@ -6,7 +6,9 @@ import {
     GiftOutlined,
     HomeOutlined,
     LogoutOutlined,
+    MessageOutlined,
     PieChartOutlined,
+    QrcodeOutlined,
     TeamOutlined,
     UserOutlined,
     WalletOutlined,
@@ -24,10 +26,12 @@ const Navigation = ({ collapsed }) => {
     useEffect(() => {
         const forbiddenForReceptionist = [
             '/host/dashboard',
+            '/host/bookings',
             '/host/staff',
             '/host/vouchers',
             '/host/refunds',
             '/host/wallet',
+            '/host/feedbacks',
             '/host/rooms',
         ];
         if (
@@ -38,24 +42,26 @@ const Navigation = ({ collapsed }) => {
         }
     }, [isCurrentReceptionist, location.pathname, navigate]);
 
-    // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, voucher)
+    // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, mã giảm giá)
     const itemsReceptionist = [
-        { key: '/reception', icon: <BookOutlined />, label: 'Bàn Lễ Tân (QR Check-in)' },
+        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
         { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
     ];
 
-    // Menu cho Chủ khách sạn / Quản lý (đầy đủ quyền quản lý nhân sự, voucher, hoàn tiền, thông báo)
+    // Menu cho Chủ khách sạn / Quản lý (toàn quyền Lễ tân + quản lý doanh thu, ví, nhân sự, mã giảm giá, phản hồi)
     const itemsHost = [
         { key: '/host/dashboard', icon: <PieChartOutlined />, label: 'Bảng Điều Khiển' },
+        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân' },
         { key: '/host/rooms', icon: <HomeOutlined />, label: 'Quản Lý Phòng' },
         { key: '/host/bookings', icon: <BookOutlined />, label: 'Đơn Đặt Phòng' },
-        { key: '/host/staff', icon: <TeamOutlined />, label: 'Quản Lý Nhân Sự' },
-        { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Voucher Cơ Sở' },
+        { key: '/host/staff', icon: <TeamOutlined />, label: 'Nhân Sự Cơ Sở' },
+        { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Mã Giảm Giá' },
         { key: '/host/refunds', icon: <DollarOutlined />, label: 'Hoàn Tiền' },
-        { key: '/host/wallet', icon: <WalletOutlined />, label: 'Ví Cơ Sở & Rút Tiền' },
+        { key: '/host/wallet', icon: <WalletOutlined />, label: 'Ví & Rút Tiền' },
+        { key: '/host/feedbacks', icon: <MessageOutlined />, label: 'Phản Hồi Tại Quầy' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
