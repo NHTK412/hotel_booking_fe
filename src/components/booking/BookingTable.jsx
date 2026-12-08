@@ -15,7 +15,7 @@ const V2_STATUS_FALLBACK = {
   CHECKED_OUT: { tagColor: "cyan", label: "Đã trả phòng" },
   CANCELED: { tagColor: "red", label: "Đã hủy" },
   EXPIRED: { tagColor: "default", label: "Hết hạn thanh toán" },
-  NO_SHOW: { tagColor: "volcano", label: "Không đến (No-show)" },
+  NO_SHOW: { tagColor: "volcano", label: "Khách không đến" },
 };
 
 const formatVND = (value) =>
@@ -70,13 +70,13 @@ const BookingTable = ({
 
         {isConfirmed && onCheckIn && (
           <Popconfirm
-            title="Xác nhận nhận phòng (Check-in)?"
+            title="Xác nhận nhận phòng?"
             description={`Đơn #${record.bookingId} — ${record.customerName}`}
             okText="Xác nhận"
             cancelText="Đóng"
             onConfirm={() => onCheckIn(record)}
           >
-            <Tooltip title="Nhận phòng (Check-in)">
+            <Tooltip title="Nhận phòng">
               <Button
                 type="text"
                 icon={<LoginOutlined className="!text-green-600 !text-base" />}
@@ -87,13 +87,13 @@ const BookingTable = ({
 
         {isConfirmed && onMarkNoShow && (
           <Popconfirm
-            title="Đánh dấu khách không đến (NO_SHOW)?"
+            title="Đánh dấu khách không đến?"
             description="Chỉ áp dụng sau giờ nhận phòng tiêu chuẩn 6 giờ."
             okText="Đánh dấu"
             cancelText="Đóng"
             onConfirm={() => onMarkNoShow(record)}
           >
-            <Tooltip title="Đánh dấu No-show">
+            <Tooltip title="Đánh dấu không đến">
               <Button
                 type="text"
                 icon={<StopOutlined className="!text-orange-600 !text-base" />}

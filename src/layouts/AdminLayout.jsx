@@ -36,7 +36,7 @@ const AdminLayout = () => {
                     </div>
                     {!collapsed && (
                         <div className="flex flex-col">
-                            <span className="font-bold text-slate-800 text-sm tracking-wide">HOTEL ADMIN</span>
+                            <span className="font-bold text-slate-800 text-sm tracking-wide">QUẢN TRỊ SÀN</span>
                             <span className="text-[10px] text-blue-600 font-semibold uppercase tracking-wider">Hệ thống toàn sàn</span>
                         </div>
                     )}

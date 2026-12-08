@@ -228,12 +228,10 @@ const ManagerWalletPage: React.FC = () => {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Ví Doanh Thu — {currentHotel.accommodationName}
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Ví Doanh Thu</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Doanh thu đơn đặt phòng trực tuyến được tạm giữ đến khi khách trả phòng và quyết toán sau khi khấu trừ{" "}
-            <strong>{wallet?.platformCommissionPercent ?? 10}%</strong> hoa hồng sàn.
+            Quản lý số dư tạm giữ, số dư khả dụng và rút tiền (hoa hồng sàn hiện hành:{" "}
+            <strong>{wallet?.platformCommissionPercent ?? 10}%</strong>).
           </p>
         </div>
         <Space>

@@ -448,7 +448,7 @@ const RoomTimelineCalendar: React.FC<RoomTimelineCalendarProps> = ({
                                     </div>
                                     <div className="text-[10px] opacity-80 truncate leading-tight mt-0.5">
                                       #{booking.bookingId} •{" "}
-                                      {booking.bookingSource === "WALK_IN" ? "Tại quầy" : "Online"}
+                                      {booking.bookingSource === "WALK_IN" ? "Tại quầy" : "Trực tuyến"}
                                     </div>
                                   </button>
                                 </Tooltip>
@@ -507,39 +507,39 @@ const RoomTimelineCalendar: React.FC<RoomTimelineCalendarProps> = ({
               {selectedBooking.status === "CONFIRMED" && (
                 <>
                   <Popconfirm
-                    title={`Xác nhận Check-in cho đơn #${selectedBooking.bookingId}?`}
+                    title={`Xác nhận nhận phòng cho đơn #${selectedBooking.bookingId}?`}
                     onConfirm={async () => {
-                      await onStatusUpdate(selectedBooking.bookingId, "CHECKED_IN", "Check-in");
+                      await onStatusUpdate(selectedBooking.bookingId, "CHECKED_IN", "Nhận phòng");
                       setSelectedBooking(null);
                     }}
                   >
                     <Button type="primary" icon={<LoginOutlined />}>
-                      Nhận phòng (Check-in)
+                      Nhận phòng
                     </Button>
                   </Popconfirm>
                   <Popconfirm
-                    title={`Đánh dấu không đến (NO_SHOW) cho đơn #${selectedBooking.bookingId}?`}
+                    title={`Đánh dấu khách không đến cho đơn #${selectedBooking.bookingId}?`}
                     onConfirm={async () => {
-                      await onStatusUpdate(selectedBooking.bookingId, "NO_SHOW", "Đánh dấu NO_SHOW");
+                      await onStatusUpdate(selectedBooking.bookingId, "NO_SHOW", "Đánh dấu không đến");
                       setSelectedBooking(null);
                     }}
                   >
                     <Button danger icon={<StopOutlined />}>
-                      Không đến (No-show)
+                      Không đến
                     </Button>
                   </Popconfirm>
                 </>
               )}
               {selectedBooking.status === "CHECKED_IN" && (
                 <Popconfirm
-                  title={`Xác nhận trả phòng (Check-out) cho đơn #${selectedBooking.bookingId}?`}
+                  title={`Xác nhận trả phòng cho đơn #${selectedBooking.bookingId}?`}
                   onConfirm={async () => {
-                    await onStatusUpdate(selectedBooking.bookingId, "CHECKED_OUT", "Check-out");
+                    await onStatusUpdate(selectedBooking.bookingId, "CHECKED_OUT", "Trả phòng");
                     setSelectedBooking(null);
                   }}
                 >
                   <Button type="primary" icon={<LogoutOutlined />}>
-                    Trả phòng (Check-out)
+                    Trả phòng
                   </Button>
                 </Popconfirm>
               )}

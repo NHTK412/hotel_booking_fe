@@ -32,16 +32,16 @@ const AdminRefundsPage: React.FC = () => {
 
   const columns = [
     {
-      title: "Mã Refund",
+      title: "Mã hoàn tiền",
       dataIndex: "refundId",
       key: "refundId",
       render: (id: number) => <span className="font-mono font-semibold">#{id}</span>,
     },
     {
-      title: "Mã Booking",
+      title: "Mã đơn",
       dataIndex: "bookingId",
       key: "bookingId",
-      render: (id: number) => <Tag>Booking #{id}</Tag>,
+      render: (id: number) => <Tag>Đơn #{id}</Tag>,
     },
     {
       title: "Số tiền hoàn",
@@ -64,7 +64,7 @@ const AdminRefundsPage: React.FC = () => {
           <Space direction="vertical" size={2}>
             {isLateWebhook && (
               <Tag color="red" icon={<WarningOutlined />}>
-                LATE WEBHOOK — HOÀN 100%
+                THANH TOÁN TRỄ — HOÀN 100%
               </Tag>
             )}
             <span className="text-xs text-slate-700">{reason || "—"}</span>
@@ -76,9 +76,15 @@ const AdminRefundsPage: React.FC = () => {
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
-      render: (st: string) => (
-        <Tag color={st === "COMPLETED" ? "green" : st === "PENDING" ? "gold" : "red"}>{st}</Tag>
-      ),
+      render: (st: string) => {
+        const map: Record<string, { color: string; label: string }> = {
+          COMPLETED: { color: "green", label: "Đã hoàn tiền" },
+          PENDING: { color: "gold", label: "Chờ duyệt" },
+          REJECTED: { color: "red", label: "Đã từ chối" },
+        };
+        const meta = map[st] || { color: "default", label: st };
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
     },
     {
       title: "Thao tác",
@@ -87,7 +93,7 @@ const AdminRefundsPage: React.FC = () => {
         rec.status === "PENDING" ? (
           <Popconfirm
             title="Xác nhận đã hoàn tiền cho khách hàng?"
-            description="Trạng thái sẽ chuyển Refund -> COMPLETED và Payment -> REFUNDED kèm ghi Audit Log."
+            description="Trạng thái sẽ chuyển sang Đã hoàn tiền và lưu lịch sử thao tác."
             onConfirm={() => handleApprove(rec.refundId)}
           >
             <Button type="primary" size="small" icon={<CheckCircleOutlined />}>
@@ -104,9 +110,9 @@ const AdminRefundsPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">Đối Soát & Phê Duyệt Hoàn Tiền</h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Duyệt Hoàn Tiền</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Theo dõi yêu cầu hoàn tiền theo bậc và cảnh báo thanh toán trễ (Late Webhook).
+            Đối soát và phê duyệt yêu cầu hoàn tiền hủy phòng hoặc thanh toán trễ.
           </p>
         </div>
         <Space>
@@ -117,8 +123,8 @@ const AdminRefundsPage: React.FC = () => {
             value={status}
             onChange={(val) => setStatus(val)}
             options={[
-              { value: "PENDING", label: "Chờ duyệt (PENDING)" },
-              { value: "COMPLETED", label: "Hoàn tất (COMPLETED)" },
+              { value: "PENDING", label: "Chờ duyệt" },
+              { value: "COMPLETED", label: "Đã hoàn tiền" },
             ]}
           />
           <Button icon={<ReloadOutlined />} onClick={() => refetch()}>

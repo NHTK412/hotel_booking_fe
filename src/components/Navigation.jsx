@@ -41,26 +41,26 @@ const Navigation = ({ collapsed }) => {
         }
     }, [isCurrentReceptionist, location.pathname, navigate]);
 
-    // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, voucher)
+    // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, mã giảm giá)
     const itemsReceptionist = [
-        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân (Walk-in & QR)' },
+        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
         { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
     ];
 
-    // Menu cho Chủ khách sạn / Quản lý (toàn quyền Lễ tân + quản lý doanh thu, ví, nhân sự, voucher, phản hồi)
+    // Menu cho Chủ khách sạn / Quản lý (toàn quyền Lễ tân + quản lý doanh thu, ví, nhân sự, mã giảm giá, phản hồi)
     const itemsHost = [
         { key: '/host/dashboard', icon: <PieChartOutlined />, label: 'Bảng Điều Khiển' },
-        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân (Walk-in & QR)' },
+        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân' },
         { key: '/host/rooms', icon: <HomeOutlined />, label: 'Quản Lý Phòng' },
         { key: '/host/bookings', icon: <BookOutlined />, label: 'Đơn Đặt Phòng' },
-        { key: '/host/staff', icon: <TeamOutlined />, label: 'Quản Lý Nhân Sự' },
-        { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Voucher Cơ Sở' },
+        { key: '/host/staff', icon: <TeamOutlined />, label: 'Nhân Sự Cơ Sở' },
+        { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Mã Giảm Giá' },
         { key: '/host/refunds', icon: <DollarOutlined />, label: 'Hoàn Tiền' },
-        { key: '/host/wallet', icon: <WalletOutlined />, label: 'Ví Cơ Sở & Rút Tiền' },
-        { key: '/host/feedbacks', icon: <MessageOutlined />, label: 'Phản Hồi Nội Bộ' },
+        { key: '/host/wallet', icon: <WalletOutlined />, label: 'Ví & Rút Tiền' },
+        { key: '/host/feedbacks', icon: <MessageOutlined />, label: 'Phản Hồi Tại Quầy' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },

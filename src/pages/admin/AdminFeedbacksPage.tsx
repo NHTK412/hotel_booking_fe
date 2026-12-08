@@ -27,7 +27,7 @@ const AdminFeedbacksPage: React.FC = () => {
       render: (val: string) => <strong className="text-slate-800">{val}</strong>,
     },
     {
-      title: "Đơn Walk-in",
+      title: "Mã đơn",
       dataIndex: "bookingId",
       key: "bookingId",
       render: (id: number) => <Tag color="blue">#{id}</Tag>,
@@ -62,11 +62,9 @@ const AdminFeedbacksPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Giám Sát Phản Hồi Nội Bộ Toàn Sàn (Walk-in)
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Phản Hồi Khách Tại Quầy</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Tổng cộng <strong>{data?.totalCount ?? 0}</strong> phản hồi nội bộ từ khách đặt phòng trực tiếp tại quầy.
+            Tổng cộng <strong>{data?.totalCount ?? 0}</strong> góp ý nội bộ từ khách đặt phòng trực tiếp tại quầy.
           </p>
         </div>
         <Button icon={<ReloadOutlined />} onClick={() => refetch()}>

@@ -698,7 +698,7 @@ const AdminHostsPage = () => {
             {/* Header Section */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-800">Quản Lý & Cấp Quyền Tài Khoản Host</h1>
+                    <h1 className="text-2xl font-bold text-slate-800">Tài Khoản Chủ Khách Sạn</h1>
                     <p className="text-slate-500 text-sm mt-1">
                         Quản lý người dùng gom nhóm theo tài khoản (User-Centric) kèm danh sách các đơn vị trực thuộc toàn hệ thống.
                     </p>

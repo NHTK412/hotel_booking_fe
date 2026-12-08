@@ -38,7 +38,7 @@ const ManagerFeedbacksPage: React.FC = () => {
 
   const columns = [
     {
-      title: "Đơn Walk-in",
+      title: "Mã đơn",
       dataIndex: "bookingId",
       key: "bookingId",
       render: (id: number) => <Tag color="blue">#{id}</Tag>,
@@ -82,11 +82,9 @@ const ManagerFeedbacksPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Phản Hồi Nội Bộ (Khách Tại Quầy) — {currentHotel.accommodationName}
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Phản Hồi Khách Tại Quầy</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Tổng hợp góp ý từ khách vãng lai quét mã QR sau trả phòng để nâng cao chất lượng dịch vụ.
+            Góp ý nội bộ từ khách đặt tại quầy để nâng cao chất lượng phục vụ.
           </p>
         </div>
         <Button icon={<ReloadOutlined />} onClick={() => refetch()}>

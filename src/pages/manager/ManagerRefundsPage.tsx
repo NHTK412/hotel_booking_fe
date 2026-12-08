@@ -31,8 +31,8 @@ const ManagerRefundsPage: React.FC = () => {
   }
 
   const columns = [
-    { title: "Mã Refund", dataIndex: "refundId", key: "refundId", render: (id: number) => `#${id}` },
-    { title: "Mã Booking", dataIndex: "bookingId", key: "bookingId", render: (id: number) => `#${id}` },
+    { title: "Mã hoàn tiền", dataIndex: "refundId", key: "refundId", render: (id: number) => `#${id}` },
+    { title: "Mã đơn", dataIndex: "bookingId", key: "bookingId", render: (id: number) => `#${id}` },
     {
       title: "Số tiền hoàn",
       key: "amount",
@@ -43,9 +43,15 @@ const ManagerRefundsPage: React.FC = () => {
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
-      render: (st: string) => (
-        <Tag color={st === "COMPLETED" ? "green" : st === "PENDING" ? "gold" : "red"}>{st}</Tag>
-      ),
+      render: (st: string) => {
+        const map: Record<string, { color: string; label: string }> = {
+          COMPLETED: { color: "green", label: "Đã hoàn tiền" },
+          PENDING: { color: "gold", label: "Chờ duyệt" },
+          REJECTED: { color: "red", label: "Đã từ chối" },
+        };
+        const meta = map[st] || { color: "default", label: st };
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
     },
   ];
 
@@ -53,11 +59,9 @@ const ManagerRefundsPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Theo Dõi Hoàn Tiền — {currentHotel.accommodationName}
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Lịch Sử Hoàn Tiền</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Danh sách các yêu cầu hoàn tiền phát sinh từ hủy phòng hoặc thanh toán trễ thuộc cơ sở của bạn.
+            Theo dõi các khoản hoàn tiền phát sinh từ hủy phòng hoặc thanh toán trễ.
           </p>
         </div>
         <Button icon={<ReloadOutlined />} onClick={() => refetch()}>

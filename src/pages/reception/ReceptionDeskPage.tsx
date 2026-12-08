@@ -53,10 +53,10 @@ import {
 import { extractErrorMessage } from "../../types/api";
 
 const RECEPTION_TABS = [
-  { key: "CONFIRMED", label: "Sắp nhận phòng (CONFIRMED)" },
-  { key: "CHECKED_IN", label: "Đang lưu trú (CHECKED_IN)" },
-  { key: "CHECKED_OUT", label: "Đã trả phòng (CHECKED_OUT)" },
-  { key: "NO_SHOW", label: "Không đến (NO_SHOW)" },
+  { key: "CONFIRMED", label: "Sắp nhận phòng" },
+  { key: "CHECKED_IN", label: "Đang lưu trú" },
+  { key: "CHECKED_OUT", label: "Đã trả phòng" },
+  { key: "NO_SHOW", label: "Khách không đến" },
 ];
 
 const formatVND = (v?: number) =>
@@ -316,30 +316,30 @@ const ReceptionDeskPage: React.FC = () => {
           {rec.status === "CONFIRMED" && (
             <>
               <Popconfirm
-                title={`Xác nhận Check-in cho đơn #${rec.bookingId}?`}
-                onConfirm={() => handleStatusUpdate(rec.bookingId, "CHECKED_IN", "Check-in")}
+                title={`Xác nhận nhận phòng cho đơn #${rec.bookingId}?`}
+                onConfirm={() => handleStatusUpdate(rec.bookingId, "CHECKED_IN", "Nhận phòng")}
               >
                 <Button type="primary" size="small" icon={<LoginOutlined />}>
-                  Check-in
+                  Nhận phòng
                 </Button>
               </Popconfirm>
               <Popconfirm
-                title={`Đánh dấu khách không đến (NO_SHOW) cho đơn #${rec.bookingId}?`}
-                onConfirm={() => handleStatusUpdate(rec.bookingId, "NO_SHOW", "Đánh dấu NO_SHOW")}
+                title={`Đánh dấu khách không đến cho đơn #${rec.bookingId}?`}
+                onConfirm={() => handleStatusUpdate(rec.bookingId, "NO_SHOW", "Đánh dấu không đến")}
               >
                 <Button danger size="small" icon={<StopOutlined />}>
-                  No-show
+                  Không đến
                 </Button>
               </Popconfirm>
             </>
           )}
           {rec.status === "CHECKED_IN" && (
             <Popconfirm
-              title={`Xác nhận Check-out cho đơn #${rec.bookingId}?`}
-              onConfirm={() => handleStatusUpdate(rec.bookingId, "CHECKED_OUT", "Check-out")}
+              title={`Xác nhận trả phòng cho đơn #${rec.bookingId}?`}
+              onConfirm={() => handleStatusUpdate(rec.bookingId, "CHECKED_OUT", "Trả phòng")}
             >
               <Button type="primary" ghost size="small" icon={<LogoutOutlined />}>
-                Check-out
+                Trả phòng
               </Button>
             </Popconfirm>
           )}
@@ -350,7 +350,7 @@ const ReceptionDeskPage: React.FC = () => {
               loading={loadingFeedbackQrId === rec.bookingId}
               onClick={() => handleOpenFeedbackQr(rec.bookingId)}
             >
-              Mã QR Phản hồi
+              Mã QR phản hồi
             </Button>
           )}
         </Space>
@@ -362,11 +362,9 @@ const ReceptionDeskPage: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
-          <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Bàn Lễ Tân{currentHotel?.accommodationName ? ` — ${currentHotel.accommodationName}` : " — Đặt Phòng Tại Quầy & Check-in / Check-out"}
-          </h1>
+          <h1 className="text-2xl font-bold text-slate-800 m-0">Bàn Lễ Tân</h1>
           <p className="text-xs text-slate-500 mt-1">
-            Tạo đơn Walk-in (Tiền mặt / QR VNPay), quét QR Check-in và cấp mã QR Phản hồi nội bộ sau trả phòng.
+            Xem lịch phòng trống, đặt phòng tại quầy và xử lý nhận trả phòng.
           </p>
         </div>
         <Space wrap>
@@ -383,10 +381,10 @@ const ReceptionDeskPage: React.FC = () => {
               setWalkInOpen(true);
             }}
           >
-            Tạo đơn tại quầy (Walk-in)
+            Đặt phòng tại quầy
           </Button>
           <Button icon={<QrcodeOutlined />} onClick={() => setQrModalOpen(true)}>
-            Quét / Nhập QR Check-in
+            Quét mã nhận phòng
           </Button>
           <Button icon={<ReloadOutlined />} onClick={handleRefreshAll}>
             Làm mới
@@ -457,9 +455,9 @@ const ReceptionDeskPage: React.FC = () => {
         </Card>
       )}
 
-      {/* Modal 1: Tạo đơn đặt phòng tại quầy (Walk-in) */}
+      {/* Modal 1: Tạo đơn đặt phòng tại quầy */}
       <Modal
-        title="Tạo đơn đặt phòng tại quầy (Walk-in)"
+        title="Đặt phòng tại quầy"
         open={walkInOpen}
         onCancel={() => setWalkInOpen(false)}
         onOk={() => walkInForm.submit()}
@@ -630,13 +628,13 @@ const ReceptionDeskPage: React.FC = () => {
         )}
       </Modal>
 
-      {/* Modal 4: Xác thực QR Check-in */}
+      {/* Modal 4: Xác thực mã QR nhận phòng */}
       <Modal
-        title="Xác thực Check-in bằng mã QR"
+        title="Xác thực mã QR nhận phòng"
         open={qrModalOpen}
         onCancel={() => setQrModalOpen(false)}
         onOk={handleQrCheckIn}
-        okText="Xác thực & Check-in"
+        okText="Xác nhận nhận phòng"
         confirmLoading={qrSubmitting}
         width="min(520px, 92vw)"
       >
@@ -644,13 +642,13 @@ const ReceptionDeskPage: React.FC = () => {
           <Alert
             type="info"
             showIcon
-            title="Hệ thống kiểm tra chữ ký xác thực, hạn sử dụng 24 giờ và đối chiếu đúng cơ sở lưu trú trước khi chuyển đơn sang Đang lưu trú."
+            title="Hệ thống kiểm tra mã xác thực, hạn sử dụng 24 giờ và đối chiếu đúng cơ sở lưu trú trước khi nhận phòng."
           />
           <Input.TextArea
             rows={3}
             value={qrToken}
             onChange={(e) => setQrToken(e.target.value)}
-            placeholder="Quét hoặc dán chuỗi mã QR Check-in tại đây..."
+            placeholder="Quét hoặc dán mã QR nhận phòng tại đây..."
           />
         </div>
       </Modal>
