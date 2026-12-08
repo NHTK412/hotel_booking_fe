@@ -6,6 +6,7 @@ import {
     GiftOutlined,
     HomeOutlined,
     LogoutOutlined,
+    MessageOutlined,
     PieChartOutlined,
     SafetyCertificateOutlined,
     TeamOutlined,
@@ -61,6 +62,11 @@ const AdminNavigation = ({ collapsed }) => {
             key: "/admin/reviews",
             icon: <SafetyCertificateOutlined />,
             label: "Kiểm Duyệt & Phê Duyệt",
+        },
+        {
+            key: "/admin/feedbacks",
+            icon: <MessageOutlined />,
+            label: "Phản Hồi Tại Quầy",
         },
         {
             key: "/admin/audit-logs",

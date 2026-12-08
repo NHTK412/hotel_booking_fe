@@ -6,6 +6,7 @@ import {
     GiftOutlined,
     HomeOutlined,
     LogoutOutlined,
+    MessageOutlined,
     PieChartOutlined,
     TeamOutlined,
     UserOutlined,
@@ -28,6 +29,7 @@ const Navigation = ({ collapsed }) => {
             '/host/vouchers',
             '/host/refunds',
             '/host/wallet',
+            '/host/feedbacks',
             '/host/rooms',
         ];
         if (
@@ -56,6 +58,7 @@ const Navigation = ({ collapsed }) => {
         { key: '/host/vouchers', icon: <GiftOutlined />, label: 'Voucher Cơ Sở' },
         { key: '/host/refunds', icon: <DollarOutlined />, label: 'Hoàn Tiền' },
         { key: '/host/wallet', icon: <WalletOutlined />, label: 'Ví Cơ Sở & Rút Tiền' },
+        { key: '/host/feedbacks', icon: <MessageOutlined />, label: 'Phản Hồi Nội Bộ' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
