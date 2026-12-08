@@ -4,6 +4,7 @@ import { MenuFoldOutlined, MenuUnfoldOutlined, UserOutlined } from '@ant-design/
 import Navigation from "../components/Navigation";
 import { Outlet } from "react-router-dom";
 import SelectHotel from "../components/SelectHotel";
+import vntravelLogo from "../assets/vntravel-logo.svg";
 import { globalContext } from "../context/GlobalContext";
 
 const { Header, Sider, Content } = Layout;
@@ -32,8 +33,22 @@ const DashboardLayout = ({ children }) => {
                 width={256}
                 theme="light"
             >
-                <div className="flex items-center justify-center h-16 text-xl font-bold ">
-                    {!collapsed ? "Hotel-Admin" : "HA"}
+                <div className={`flex items-center h-16 border-b border-slate-100 gap-2.5 ${collapsed ? "justify-center px-2" : "justify-start px-4"}`}>
+                    <img
+                        src={vntravelLogo}
+                        alt="VnTravel Portal"
+                        className="w-9 h-9 rounded-lg shadow-sm shrink-0"
+                    />
+                    {!collapsed && (
+                        <div className="flex flex-col min-w-0 leading-tight">
+                            <span className="font-bold text-slate-900 text-sm tracking-tight truncate">
+                                VnTravel Portal
+                            </span>
+                            <span className="text-xs text-primary-600 font-medium mt-0.5 truncate">
+                                Trang quản lý cơ sở
+                            </span>
+                        </div>
+                    )}
                 </div>
                 <Navigation collapsed={collapsed} onToggle={() => setCollapsed(!collapsed)} />
 

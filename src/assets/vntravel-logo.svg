@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100" fill="none">
+  <defs>
+    <linearGradient id="vntravel-bg" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="55%" stop-color="#1E40AF"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="vntravel-star" x1="50" y1="26" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+  <rect width="100" height="100" rx="24" fill="url(#vntravel-bg)"/>
+  <path d="M24 27C22.2 22.8 25.3 18 29.8 18H36.6C39.4 18 41.9 19.7 42.9 22.3L50 40.5L57.1 22.3C58.1 19.7 60.6 18 63.4 18H70.2C74.7 18 77.8 22.8 76 27L55.6 77.8C53.6 82.7 46.4 82.7 44.4 77.8L24 27Z" fill="#FFFFFF"/>
+  <circle cx="50" cy="39" r="14.5" fill="#1E40AF"/>
+  <path d="M50 26.5L53.2 35.8L62.5 39L53.2 42.2L50 51.5L46.8 42.2L37.5 39L46.8 35.8L50 26.5Z" fill="url(#vntravel-star)"/>
+</svg>
