@@ -7,14 +7,17 @@ import {
   Input,
   InputNumber,
   Modal,
+  Radio,
   Select,
   Space,
+  Switch,
   Table,
   Tag,
 } from "antd";
 import {
   CheckCircleOutlined,
   DeleteOutlined,
+  GiftOutlined,
   PauseCircleOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -24,9 +27,11 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createVoucher,
   deleteVoucher,
+  giftVoucherToUsers,
   listManagedVouchers,
   restoreVoucher,
   updateVoucherStatus,
+  type VoucherGiftTargetType,
   type VoucherItem,
 } from "../../services/AdminV2Service";
 import { extractErrorMessage } from "../../types/api";
@@ -54,7 +59,12 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
   const [isDeletedView, setIsDeletedView] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [autoGenerateCode, setAutoGenerateCode] = useState(true);
   const [form] = Form.useForm();
+  const [giftTargetVoucher, setGiftTargetVoucher] = useState<VoucherItem | null>(null);
+  const [giftSubmitting, setGiftSubmitting] = useState(false);
+  const [giftForm] = Form.useForm();
+  const giftTargetType = Form.useWatch("targetType", giftForm);
 
   const queryKey = ["vouchers", "manage", scopeMode, accommodationId ?? "all", isDeletedView, page, size];
   const { data, isLoading, refetch } = useQuery({
@@ -74,7 +84,7 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       setSubmitting(true);
       const [startAt, endAt] = values.dateRange || [];
       await createVoucher({
-        code: values.code,
+        code: autoGenerateCode ? null : values.code?.trim(),
         scope: scopeMode,
         accommodationId: scopeMode === "ACCOMMODATION" ? accommodationId : null,
         discountType: values.discountType,
@@ -86,13 +96,14 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
         startAt: startAt?.toISOString(),
         endAt: endAt?.toISOString(),
       });
-      notification.success({ message: "Tạo voucher thành công" });
+      notification.success({ title: "Tạo voucher thành công" });
       setCreateOpen(false);
+      setAutoGenerateCode(true);
       form.resetFields();
       queryClient.invalidateQueries({ queryKey: ["vouchers"] });
     } catch (error) {
       notification.error({
-        message: "Tạo voucher thất bại",
+        title: "Tạo voucher thất bại",
         description: extractErrorMessage(error),
       });
     } finally {
@@ -138,6 +149,57 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
         title: "Không thể khôi phục voucher",
         description: extractErrorMessage(error),
       });
+    }
+  };
+
+  const openGiftModal = (record: VoucherItem) => {
+    setGiftTargetVoucher(record);
+    giftForm.setFieldsValue({
+      targetType: scopeMode === "ACCOMMODATION" ? "FAVORITED_CUSTOMERS" : "ALL_CUSTOMERS",
+      emailsText: "",
+    });
+  };
+
+  const handleGiftSubmit = async (values: {
+    targetType: VoucherGiftTargetType;
+    emailsText?: string;
+  }) => {
+    if (!giftTargetVoucher) return;
+    try {
+      setGiftSubmitting(true);
+      const emails =
+        values.targetType === "SPECIFIC_EMAILS"
+          ? (values.emailsText || "")
+              .split(/[\n,;]+/)
+              .map((item) => item.trim())
+              .filter(Boolean)
+          : undefined;
+      const res = await giftVoucherToUsers(giftTargetVoucher.voucherId, {
+        targetType: values.targetType,
+        emails,
+      });
+      const details: string[] = [
+        `Đã tặng thành công cho ${res.giftedCount} khách hàng.`,
+      ];
+      if (res.skippedAlreadyOwned > 0) {
+        details.push(`Bỏ qua ${res.skippedAlreadyOwned} khách đã có mã trong ví.`);
+      }
+      if (res.notFoundEmails.length > 0) {
+        details.push(`Không tìm thấy email: ${res.notFoundEmails.join(", ")}.`);
+      }
+      notification.success({
+        title: `Đã phát mã ${res.voucherCode}`,
+        description: details.join(" "),
+      });
+      setGiftTargetVoucher(null);
+      giftForm.resetFields();
+    } catch (error) {
+      notification.error({
+        title: "Không thể tặng voucher",
+        description: extractErrorMessage(error),
+      });
+    } finally {
+      setGiftSubmitting(false);
     }
   };
 
@@ -220,6 +282,16 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
                   },
                 ]
               : [
+                  ...(rec.status === "ACTIVE"
+                    ? [
+                        {
+                          key: "gift",
+                          label: "Tặng vào ví khách",
+                          icon: <GiftOutlined className="text-indigo-600" />,
+                          onClick: () => openGiftModal(rec),
+                        },
+                      ]
+                    : []),
                   rec.status === "ACTIVE"
                     ? {
                         key: "pause",
@@ -312,7 +384,10 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
       <Modal
         title="Tạo mã khuyến mãi mới"
         open={createOpen}
-        onCancel={() => setCreateOpen(false)}
+        onCancel={() => {
+          setCreateOpen(false);
+          setAutoGenerateCode(true);
+        }}
         onOk={() => form.submit()}
         confirmLoading={submitting}
         width={600}
@@ -323,9 +398,46 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
           onFinish={handleCreate}
           initialValues={{ discountType: "PERCENTAGE", minOrderValue: 0, maxUsagePerUser: 1 }}
         >
-          <Form.Item name="code" label="Mã Voucher" rules={[{ required: true, min: 3 }]}>
-            <Input placeholder="VD: SUMMER2026" />
-          </Form.Item>
+          <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+            <div className="flex items-center justify-between gap-3">
+              <div>
+                <div className="text-sm font-semibold text-slate-800">
+                  Tự động tạo mã duy nhất (khuyên dùng)
+                </div>
+                <div className="text-xs text-slate-500">
+                  {scopeMode === "ACCOMMODATION"
+                    ? `Hệ thống tự sinh mã theo cơ sở (VD: HT${accommodationId ?? "1"}-8K4P9Q), tránh trùng lặp.`
+                    : "Hệ thống tự sinh mã toàn sàn (VD: VNT-8K4P9Q), tránh trùng lặp."}
+                </div>
+              </div>
+              <Switch
+                checked={autoGenerateCode}
+                onChange={(checked) => {
+                  setAutoGenerateCode(checked);
+                  if (checked) {
+                    form.setFieldValue("code", undefined);
+                  }
+                }}
+              />
+            </div>
+            {!autoGenerateCode && (
+              <Form.Item
+                name="code"
+                label="Mã voucher tùy chỉnh"
+                className="mt-3 mb-0"
+                rules={[
+                  { required: true, message: "Vui lòng nhập mã voucher" },
+                  { min: 3, max: 50, message: "Mã từ 3 đến 50 ký tự" },
+                  {
+                    pattern: /^[A-Za-z0-9_-]+$/,
+                    message: "Chỉ dùng chữ không dấu, số, dấu '-' hoặc '_'",
+                  },
+                ]}
+              >
+                <Input placeholder="VD: SUMMER2026" />
+              </Form.Item>
+            )}
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <Form.Item name="discountType" label="Loại giảm" rules={[{ required: true }]}>
               <Select
@@ -362,6 +474,71 @@ const AdminVouchersPage: React.FC<AdminVouchersPageProps> = ({
           >
             <DatePicker.RangePicker showTime style={{ width: "100%" }} />
           </Form.Item>
+        </Form>
+      </Modal>
+
+      <Modal
+        title={
+          giftTargetVoucher
+            ? `Tặng mã ${giftTargetVoucher.code} vào ví khách hàng`
+            : "Tặng voucher"
+        }
+        open={Boolean(giftTargetVoucher)}
+        onCancel={() => setGiftTargetVoucher(null)}
+        onOk={() => giftForm.submit()}
+        okText="Gửi tặng"
+        cancelText="Hủy"
+        confirmLoading={giftSubmitting}
+        width={520}
+      >
+        <Form
+          form={giftForm}
+          layout="vertical"
+          onFinish={handleGiftSubmit}
+          initialValues={{ targetType: "ALL_CUSTOMERS" }}
+        >
+          <Form.Item
+            name="targetType"
+            label="Đối tượng nhận voucher"
+            rules={[{ required: true }]}
+          >
+            <Radio.Group className="flex flex-col gap-2.5">
+              <Radio value="FAVORITED_CUSTOMERS">
+                {scopeMode === "ACCOMMODATION"
+                  ? "Khách đã yêu thích (thả tim) khách sạn này"
+                  : "Khách đã yêu thích ít nhất 1 chỗ nghỉ trên sàn"}
+              </Radio>
+              <Radio value="PAST_GUESTS">
+                {scopeMode === "ACCOMMODATION"
+                  ? "Khách hàng cũ đã từng đặt phòng tại cơ sở này"
+                  : "Khách hàng cũ đã từng đặt phòng trên hệ thống"}
+              </Radio>
+              <Radio value="ALL_CUSTOMERS">
+                Tất cả khách hàng (mọi tài khoản chưa sở hữu mã này)
+              </Radio>
+              <Radio value="SPECIFIC_EMAILS">
+                Danh sách email cụ thể
+              </Radio>
+            </Radio.Group>
+          </Form.Item>
+          {giftTargetType === "SPECIFIC_EMAILS" && (
+            <Form.Item
+              name="emailsText"
+              label="Danh sách email khách hàng"
+              extra="Nhập mỗi email trên một dòng hoặc ngăn cách bằng dấu phẩy."
+              rules={[
+                {
+                  required: true,
+                  message: "Vui lòng nhập ít nhất 1 địa chỉ email khách hàng",
+                },
+              ]}
+            >
+              <Input.TextArea
+                rows={4}
+                placeholder={"khachhang1@gmail.com\nkhachhang2@gmail.com"}
+              />
+            </Form.Item>
+          )}
         </Form>
       </Modal>
     </div>
