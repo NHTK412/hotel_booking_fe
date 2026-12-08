@@ -228,6 +228,33 @@ export const USER_ROLE_CONFIG = {
   },
 };
 
+export const PAYMENT_PROVIDER_CONFIG = {
+  VNPAY: {
+    value: 'VNPAY',
+    label: 'VNPay',
+    tagColor: 'blue',
+    color: '#005baa',
+  },
+  WALLET: {
+    value: 'WALLET',
+    label: 'Ví nội bộ',
+    tagColor: 'green',
+    color: '#059669',
+  },
+  CASH: {
+    value: 'CASH',
+    label: 'Tiền mặt',
+    tagColor: 'gold',
+    color: '#d97706',
+  },
+  ZALOPAY: {
+    value: 'ZALOPAY',
+    label: 'ZaloPay (Cũ)',
+    tagColor: 'default',
+    color: palette.neutral[500],
+  },
+};
+
 export const ACCOMMODATION_TYPE_CONFIG = {
   HOTEL: {
     value: 'HOTEL',
