@@ -132,10 +132,10 @@ const RoomTimelineCalendar: React.FC<RoomTimelineCalendarProps> = ({
               name: rt.name || `Loại phòng #${rtId}`,
               price: Number(rt.price) || 0,
               rooms: list
-                .filter((r: any) => r.status !== "DELETED")
+                .filter((r: any) => !r.isDeleted && r.status !== "DELETED")
                 .map((r: any) => ({
                   roomId: Number(r.roomId ?? r.id),
-                  name: String(r.name ?? ""),
+                  name: String(r.roomNumber ?? r.name ?? `#${r.roomId ?? r.id}`),
                   status: r.status,
                 })),
             };
@@ -179,10 +179,12 @@ const RoomTimelineCalendar: React.FC<RoomTimelineCalendarProps> = ({
 
   // Tìm đơn chiếm phòng tại ngày `day` (checkInDate <= day < checkOutDate)
   const findBookingForRoomDay = (roomName: string, day: Dayjs) => {
+    const normalizedRoom = roomName.trim().toLowerCase();
+    if (!normalizedRoom) return undefined;
     const target = day.startOf("day");
     const list = bookingsQuery.data || [];
     return list.find((b: any) => {
-      if (String(b.roomNumber || "").trim().toLowerCase() !== roomName.trim().toLowerCase()) {
+      if (String(b.roomNumber || "").trim().toLowerCase() !== normalizedRoom) {
         return false;
       }
       if (!b.checkInAt || !b.checkOutAt) return false;

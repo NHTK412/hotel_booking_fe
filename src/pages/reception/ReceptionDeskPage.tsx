@@ -9,7 +9,6 @@ import {
   Form,
   Input,
   Modal,
-  Popconfirm,
   QRCode,
   Radio,
   Segmented,
@@ -37,6 +36,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { useQuery } from "@tanstack/react-query";
 import { globalContext } from "../../context/GlobalContext";
 import RoomTimelineCalendar from "../../components/reception/RoomTimelineCalendar";
+import { RowActionMenu } from "../../components/common/RowActionMenu";
 import {
   checkInByQr,
   getHostBookings,
@@ -264,17 +264,18 @@ const ReceptionDeskPage: React.FC = () => {
       title: "Mã đơn",
       dataIndex: "bookingId",
       key: "bookingId",
-      width: 110,
+      width: 100,
       render: (id: number, rec: any) => (
-        <Space direction="vertical" size={2}>
-          <span className="font-mono font-semibold">#{id}</span>
+        <div className="flex flex-col items-start gap-1">
+          <span className="font-mono font-semibold text-slate-800">#{id}</span>
           {rec.bookingSource === "WALK_IN" && <Tag color="cyan">Tại quầy</Tag>}
-        </Space>
+        </div>
       ),
     },
     {
       title: "Khách hàng",
       key: "customer",
+      width: 180,
       render: (_: unknown, rec: any) => (
         <div>
           <div className="font-semibold text-slate-800">{rec.customerName}</div>
@@ -283,78 +284,127 @@ const ReceptionDeskPage: React.FC = () => {
       ),
     },
     {
-      title: "Phòng",
-      key: "room",
+      title: "Hạng phòng",
+      key: "roomType",
       render: (_: unknown, rec: any) => (
-        <div>
-          <div className="font-medium">{rec.roomTypeName || rec.roomType || "—"}</div>
-          <Tag color="blue">{rec.roomNumber || "Chưa gán"}</Tag>
-        </div>
+        <span className="font-medium text-slate-800">
+          {rec.roomTypeName || rec.roomType || "—"}
+        </span>
       ),
     },
     {
-      title: "Thời gian lưu trú",
-      key: "dates",
+      title: "Số phòng",
+      key: "roomNumber",
+      width: 115,
+      align: "center" as const,
       render: (_: unknown, rec: any) => (
-        <div className="text-xs text-slate-600">
-          <div>Nhận: {rec.checkInAt ? new Date(rec.checkInAt).toLocaleDateString("vi-VN") : "—"}</div>
-          <div>Trả: {rec.checkOutAt ? new Date(rec.checkOutAt).toLocaleDateString("vi-VN") : "—"}</div>
-        </div>
+        <Tag color="blue" className="m-0 font-semibold">
+          {rec.roomNumber || "Chưa gán"}
+        </Tag>
+      ),
+    },
+    {
+      title: "Nhận phòng",
+      dataIndex: "checkInAt",
+      key: "checkInAt",
+      width: 120,
+      align: "center" as const,
+      render: (v: string) => (
+        <span className="text-sm text-slate-700">
+          {v ? new Date(v).toLocaleDateString("vi-VN") : "—"}
+        </span>
+      ),
+    },
+    {
+      title: "Trả phòng",
+      dataIndex: "checkOutAt",
+      key: "checkOutAt",
+      width: 120,
+      align: "center" as const,
+      render: (v: string) => (
+        <span className="text-sm text-slate-700">
+          {v ? new Date(v).toLocaleDateString("vi-VN") : "—"}
+        </span>
       ),
     },
     {
       title: "Tổng tiền",
       dataIndex: "finalPrice",
       key: "finalPrice",
-      render: (v: number) => <strong className="text-slate-800">{formatVND(v)}</strong>,
+      width: 145,
+      align: "right" as const,
+      render: (v: number) => (
+        <strong className="font-semibold text-slate-800 whitespace-nowrap">
+          {formatVND(v)}
+        </strong>
+      ),
     },
     {
       title: "Thao tác",
       key: "actions",
-      render: (_: unknown, rec: any) => (
-        <Space size="small" wrap>
-          {rec.status === "CONFIRMED" && (
-            <>
-              <Popconfirm
-                title={`Xác nhận nhận phòng cho đơn #${rec.bookingId}?`}
-                onConfirm={() => handleStatusUpdate(rec.bookingId, "CHECKED_IN", "Nhận phòng")}
-              >
-                <Button type="primary" size="small" icon={<LoginOutlined />}>
-                  Nhận phòng
-                </Button>
-              </Popconfirm>
-              <Popconfirm
-                title={`Đánh dấu khách không đến cho đơn #${rec.bookingId}?`}
-                onConfirm={() => handleStatusUpdate(rec.bookingId, "NO_SHOW", "Đánh dấu không đến")}
-              >
-                <Button danger size="small" icon={<StopOutlined />}>
-                  Không đến
-                </Button>
-              </Popconfirm>
-            </>
-          )}
-          {rec.status === "CHECKED_IN" && (
-            <Popconfirm
-              title={`Xác nhận trả phòng cho đơn #${rec.bookingId}?`}
-              onConfirm={() => handleStatusUpdate(rec.bookingId, "CHECKED_OUT", "Trả phòng")}
-            >
-              <Button type="primary" ghost size="small" icon={<LogoutOutlined />}>
-                Trả phòng
-              </Button>
-            </Popconfirm>
-          )}
-          {rec.status === "CHECKED_OUT" && (
-            <Button
-              size="small"
-              icon={<MessageOutlined />}
-              loading={loadingFeedbackQrId === rec.bookingId}
-              onClick={() => handleOpenFeedbackQr(rec.bookingId)}
-            >
-              Mã QR phản hồi
-            </Button>
-          )}
-        </Space>
-      ),
+      width: 85,
+      align: "center" as const,
+      fixed: "right" as const,
+      render: (_: unknown, rec: any) => {
+        const items: any[] = [];
+
+        if (rec.status === "CONFIRMED") {
+          items.push(
+            {
+              key: "check-in",
+              label: "Nhận phòng",
+              icon: <LoginOutlined className="text-primary-600" />,
+              confirm: {
+                title: `Xác nhận nhận phòng cho đơn #${rec.bookingId}?`,
+                content: `Khách hàng: ${rec.customerName || "—"} • Phòng ${rec.roomNumber || "—"}.`,
+                okText: "Nhận phòng",
+              },
+              onClick: () => handleStatusUpdate(rec.bookingId, "CHECKED_IN", "Nhận phòng"),
+            },
+            { type: "divider" },
+            {
+              key: "no-show",
+              label: "Đánh dấu khách không đến",
+              icon: <StopOutlined />,
+              danger: true,
+              confirm: {
+                title: `Đánh dấu khách không đến cho đơn #${rec.bookingId}?`,
+                content: `Khách hàng: ${rec.customerName || "—"} • Phòng ${rec.roomNumber || "—"}.`,
+                okText: "Xác nhận",
+                okType: "danger",
+              },
+              onClick: () =>
+                handleStatusUpdate(rec.bookingId, "NO_SHOW", "Đánh dấu không đến"),
+            }
+          );
+        } else if (rec.status === "CHECKED_IN") {
+          items.push({
+            key: "check-out",
+            label: "Trả phòng",
+            icon: <LogoutOutlined className="text-primary-600" />,
+            confirm: {
+              title: `Xác nhận trả phòng cho đơn #${rec.bookingId}?`,
+              content: `Khách hàng: ${rec.customerName || "—"} • Phòng ${rec.roomNumber || "—"}.`,
+              okText: "Trả phòng",
+            },
+            onClick: () => handleStatusUpdate(rec.bookingId, "CHECKED_OUT", "Trả phòng"),
+          });
+        } else if (rec.status === "CHECKED_OUT") {
+          items.push({
+            key: "feedback-qr",
+            label: "Mã QR phản hồi",
+            icon: <MessageOutlined className="text-primary-600" />,
+            disabled: loadingFeedbackQrId === rec.bookingId,
+            onClick: () => handleOpenFeedbackQr(rec.bookingId),
+          });
+        }
+
+        if (items.length === 0) {
+          return <span className="text-slate-400 text-xs">—</span>;
+        }
+
+        return <RowActionMenu items={items} />;
+      },
     },
   ];
 
