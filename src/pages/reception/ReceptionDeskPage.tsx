@@ -12,6 +12,7 @@ import {
   Popconfirm,
   QRCode,
   Radio,
+  Segmented,
   Select,
   Space,
   Table,
@@ -19,6 +20,7 @@ import {
   Tag,
 } from "antd";
 import {
+  CalendarOutlined,
   CopyOutlined,
   LinkOutlined,
   LoginOutlined,
@@ -29,10 +31,12 @@ import {
   ReloadOutlined,
   SearchOutlined,
   StopOutlined,
+  UnorderedListOutlined,
 } from "@ant-design/icons";
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { useQuery } from "@tanstack/react-query";
 import { globalContext } from "../../context/GlobalContext";
+import RoomTimelineCalendar from "../../components/reception/RoomTimelineCalendar";
 import {
   checkInByQr,
   getHostBookings,
@@ -62,8 +66,10 @@ const ReceptionDeskPage: React.FC = () => {
   const { notification } = App.useApp();
   const ctx = useContext(globalContext);
   const currentHotel = ctx?.currentHotel || ctx?.listHotel?.[0] || null;
-  const accommodationId = ctx?.selectedAccommodationId || currentHotel?.accommodationId || null;
+  const accommodationId = currentHotel?.accommodationId || ctx?.selectedAccommodationId || null;
 
+  const [viewMode, setViewMode] = useState<"calendar" | "table">("calendar");
+  const [timelineRefresh, setTimelineRefresh] = useState<number>(0);
   const [statusTab, setStatusTab] = useState<string>("CONFIRMED");
   const [keyword, setKeyword] = useState<string>("");
   const [qrModalOpen, setQrModalOpen] = useState<boolean>(false);
@@ -141,17 +147,32 @@ const ReceptionDeskPage: React.FC = () => {
     );
   }, [bookings, keyword]);
 
+  const handleRefreshAll = () => {
+    refetch();
+    setTimelineRefresh((n) => n + 1);
+  };
+
   const handleStatusUpdate = async (bookingId: number, status: string, label: string) => {
     try {
       await updateBookingStatus(bookingId, status);
       notification.success({ title: `Đơn #${bookingId}: ${label} thành công` });
-      refetch();
+      handleRefreshAll();
     } catch (error) {
       notification.error({
         title: "Thao tác thất bại",
         description: extractErrorMessage(error),
       });
     }
+  };
+
+  const handleSelectEmptySlot = (roomTypeId: number, checkInDate: Dayjs) => {
+    walkInForm.setFieldsValue({
+      roomTypeId,
+      paymentMethod: "CASH",
+      checkInImmediately: checkInDate.isSame(dayjs().startOf("day"), "day"),
+      dateRange: [checkInDate, checkInDate.add(1, "day")],
+    });
+    setWalkInOpen(true);
   };
 
   const handleQrCheckIn = async () => {
@@ -169,7 +190,7 @@ const ReceptionDeskPage: React.FC = () => {
       });
       setQrToken("");
       setQrModalOpen(false);
-      refetch();
+      handleRefreshAll();
     } catch (error) {
       notification.error({
         title: "Xác thực QR Check-in thất bại",
@@ -208,7 +229,7 @@ const ReceptionDeskPage: React.FC = () => {
         });
         setStatusTab(res.booking.status === "CHECKED_IN" ? "CHECKED_IN" : "CONFIRMED");
       }
-      refetch();
+      handleRefreshAll();
     } catch (error) {
       notification.error({
         title: "Không thể tạo đơn tại quầy",
@@ -342,7 +363,7 @@ const ReceptionDeskPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-slate-100">
         <div>
           <h1 className="text-2xl font-bold text-slate-800 m-0">
-            Bàn Lễ Tân — Đặt Phòng Tại Quầy & Check-in / Check-out
+            Bàn Lễ Tân{currentHotel?.accommodationName ? ` — ${currentHotel.accommodationName}` : " — Đặt Phòng Tại Quầy & Check-in / Check-out"}
           </h1>
           <p className="text-xs text-slate-500 mt-1">
             Tạo đơn Walk-in (Tiền mặt / QR VNPay), quét QR Check-in và cấp mã QR Phản hồi nội bộ sau trả phòng.
@@ -367,39 +388,74 @@ const ReceptionDeskPage: React.FC = () => {
           <Button icon={<QrcodeOutlined />} onClick={() => setQrModalOpen(true)}>
             Quét / Nhập QR Check-in
           </Button>
-          <Button icon={<ReloadOutlined />} onClick={() => refetch()}>
+          <Button icon={<ReloadOutlined />} onClick={handleRefreshAll}>
             Làm mới
           </Button>
         </Space>
       </div>
 
-      <Card styles={{ body: { padding: 16 } }}>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <Input
-            prefix={<SearchOutlined />}
-            placeholder="Tìm nhanh theo mã đơn, tên khách hoặc SĐT..."
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            allowClear
-            style={{ maxWidth: 340 }}
+      <div className="flex items-center justify-between flex-wrap gap-3">
+        <Segmented
+          value={viewMode}
+          onChange={(val) => setViewMode(val as "calendar" | "table")}
+          options={[
+            {
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <CalendarOutlined /> Lịch phòng trực quan
+                </span>
+              ),
+              value: "calendar",
+            },
+            {
+              label: (
+                <span className="inline-flex items-center gap-1.5">
+                  <UnorderedListOutlined /> Danh sách bảng
+                </span>
+              ),
+              value: "table",
+            },
+          ]}
+        />
+      </div>
+
+      {viewMode === "calendar" ? (
+        <RoomTimelineCalendar
+          accommodationId={accommodationId}
+          onSelectEmptySlot={handleSelectEmptySlot}
+          onStatusUpdate={handleStatusUpdate}
+          onOpenFeedbackQr={handleOpenFeedbackQr}
+          refreshSignal={timelineRefresh}
+        />
+      ) : (
+        <Card styles={{ body: { padding: 16 } }}>
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <Input
+              prefix={<SearchOutlined />}
+              placeholder="Tìm nhanh theo mã đơn, tên khách hoặc SĐT..."
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              allowClear
+              style={{ maxWidth: 340 }}
+            />
+          </div>
+
+          <Tabs
+            activeKey={statusTab}
+            onChange={(k) => setStatusTab(k)}
+            items={RECEPTION_TABS}
           />
-        </div>
 
-        <Tabs
-          activeKey={statusTab}
-          onChange={(k) => setStatusTab(k)}
-          items={RECEPTION_TABS}
-        />
-
-        <Table
-          rowKey="bookingId"
-          loading={isLoading}
-          columns={columns}
-          dataSource={filteredBookings}
-          scroll={{ x: 760 }}
-          pagination={{ pageSize: 10 }}
-        />
-      </Card>
+          <Table
+            rowKey="bookingId"
+            loading={isLoading}
+            columns={columns}
+            dataSource={filteredBookings}
+            scroll={{ x: 760 }}
+            pagination={{ pageSize: 10 }}
+          />
+        </Card>
+      )}
 
       {/* Modal 1: Tạo đơn đặt phòng tại quầy (Walk-in) */}
       <Modal

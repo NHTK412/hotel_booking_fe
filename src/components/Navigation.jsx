@@ -8,6 +8,7 @@ import {
     LogoutOutlined,
     MessageOutlined,
     PieChartOutlined,
+    QrcodeOutlined,
     TeamOutlined,
     UserOutlined,
     WalletOutlined,
@@ -42,16 +43,17 @@ const Navigation = ({ collapsed }) => {
 
     // Menu chuyên biệt cho Lễ tân (ẩn doanh thu, giá phòng, nhân sự, voucher)
     const itemsReceptionist = [
-        { key: '/reception', icon: <BookOutlined />, label: 'Bàn Lễ Tân (QR Check-in)' },
+        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân (Walk-in & QR)' },
         { key: '/host/notifications', icon: <BellOutlined />, label: 'Thông Báo' },
         { key: '/host/profile', icon: <UserOutlined />, label: 'Hồ Sơ Cá Nhân' },
         { type: 'divider' },
         { key: 'logout', icon: <LogoutOutlined />, label: 'Đăng Xuất', danger: true },
     ];
 
-    // Menu cho Chủ khách sạn / Quản lý (đầy đủ quyền quản lý nhân sự, voucher, hoàn tiền, thông báo)
+    // Menu cho Chủ khách sạn / Quản lý (toàn quyền Lễ tân + quản lý doanh thu, ví, nhân sự, voucher, phản hồi)
     const itemsHost = [
         { key: '/host/dashboard', icon: <PieChartOutlined />, label: 'Bảng Điều Khiển' },
+        { key: '/reception', icon: <QrcodeOutlined />, label: 'Bàn Lễ Tân (Walk-in & QR)' },
         { key: '/host/rooms', icon: <HomeOutlined />, label: 'Quản Lý Phòng' },
         { key: '/host/bookings', icon: <BookOutlined />, label: 'Đơn Đặt Phòng' },
         { key: '/host/staff', icon: <TeamOutlined />, label: 'Quản Lý Nhân Sự' },
