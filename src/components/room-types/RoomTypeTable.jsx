@@ -244,17 +244,6 @@ const RoomTypeTable = ({
             ),
         },
         {
-            title: "Đơn vị lưu trú",
-            dataIndex: "accommodationName",
-            key: "accommodationName",
-            width: 150,
-            render: (name, record) => (
-                <>
-                    {name}
-                </>
-            ),
-        },
-        {
             title: "Số khách",
             dataIndex: "capacity",
             key: "capacity",

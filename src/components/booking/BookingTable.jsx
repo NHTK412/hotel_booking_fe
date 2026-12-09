@@ -1,4 +1,4 @@
-import { Button, Table, Tag, Space, Tooltip, Popconfirm } from "antd";
+import { Table, Tag } from "antd";
 import {
   CloseCircleOutlined,
   EyeOutlined,
@@ -7,6 +7,7 @@ import {
   StopOutlined,
 } from "@ant-design/icons";
 import { BOOKING_STATUS_CONFIG } from "../../config/themeConfig";
+import RowActionMenu from "../common/RowActionMenu";
 
 const V2_STATUS_FALLBACK = {
   WAITING_FOR_PAYMENT: { tagColor: "gold", label: "Chờ thanh toán" },
@@ -55,92 +56,86 @@ const BookingTable = ({
   const renderButtonAction = (record) => {
     const isConfirmed = record.status === "CONFIRMED" || record.status === "PENDING";
     const isCheckedIn = record.status === "CHECKED_IN";
+    const customerLabel = record.customerName || "Khách vãng lai";
+
+    const items = [
+      {
+        key: "view-detail",
+        label: "Xem chi tiết",
+        icon: <EyeOutlined />,
+        hidden: !onViewDetail,
+        onClick: () => onViewDetail?.(record),
+      },
+      { type: "divider" },
+      {
+        key: "check-in",
+        label: "Nhận phòng",
+        icon: <LoginOutlined className="text-emerald-600" />,
+        hidden: !(isConfirmed && onCheckIn),
+        confirm: {
+          title: `Xác nhận nhận phòng đơn #${record.bookingId}?`,
+          content: `Khách hàng: ${customerLabel}`,
+          okText: "Nhận phòng",
+          cancelText: "Đóng",
+        },
+        onClick: () => onCheckIn?.(record),
+      },
+      {
+        key: "check-out",
+        label: "Trả phòng",
+        icon: <LogoutOutlined className="text-primary-600" />,
+        hidden: !(isCheckedIn && onCheckOut),
+        confirm: {
+          title: `Xác nhận trả phòng đơn #${record.bookingId}?`,
+          content: `Khách hàng: ${customerLabel}`,
+          okText: "Trả phòng",
+          cancelText: "Đóng",
+        },
+        onClick: () => onCheckOut?.(record),
+      },
+      { type: "divider" },
+      {
+        key: "no-show",
+        label: "Đánh dấu khách không đến",
+        icon: <StopOutlined />,
+        danger: true,
+        hidden: !(isConfirmed && onMarkNoShow),
+        confirm: {
+          title: `Đánh dấu khách không đến cho đơn #${record.bookingId}?`,
+          content: "Chỉ áp dụng sau giờ nhận phòng tiêu chuẩn 6 giờ.",
+          okText: "Đánh dấu",
+          cancelText: "Đóng",
+          okDanger: true,
+        },
+        onClick: () => onMarkNoShow?.(record),
+      },
+      {
+        key: "cancel",
+        label: "Hủy đơn (Hoàn tiền 100%)",
+        icon: <CloseCircleOutlined />,
+        danger: true,
+        hidden: !(isConfirmed && canCancel && onOpenCancelModal),
+        onClick: () => onOpenCancelModal?.(record),
+      },
+    ];
 
     return (
-      <Space size="small">
-        {onViewDetail && (
-          <Tooltip title="Xem chi tiết">
-            <Button
-              type="text"
-              icon={<EyeOutlined className="!text-slate-600 !text-base" />}
-              onClick={() => onViewDetail(record)}
-            />
-          </Tooltip>
-        )}
-
-        {isConfirmed && onCheckIn && (
-          <Popconfirm
-            title="Xác nhận nhận phòng?"
-            description={`Đơn #${record.bookingId} — ${record.customerName}`}
-            okText="Xác nhận"
-            cancelText="Đóng"
-            onConfirm={() => onCheckIn(record)}
-          >
-            <Tooltip title="Nhận phòng">
-              <Button
-                type="text"
-                icon={<LoginOutlined className="!text-green-600 !text-base" />}
-              />
-            </Tooltip>
-          </Popconfirm>
-        )}
-
-        {isConfirmed && onMarkNoShow && (
-          <Popconfirm
-            title="Đánh dấu khách không đến?"
-            description="Chỉ áp dụng sau giờ nhận phòng tiêu chuẩn 6 giờ."
-            okText="Đánh dấu"
-            cancelText="Đóng"
-            onConfirm={() => onMarkNoShow(record)}
-          >
-            <Tooltip title="Đánh dấu không đến">
-              <Button
-                type="text"
-                icon={<StopOutlined className="!text-orange-600 !text-base" />}
-              />
-            </Tooltip>
-          </Popconfirm>
-        )}
-
-        {isConfirmed && canCancel && onOpenCancelModal && (
-          <Tooltip title="Hủy đơn (Hoàn tiền 100%)">
-            <Button
-              type="text"
-              icon={<CloseCircleOutlined className="!text-red-600 !text-base" />}
-              onClick={() => onOpenCancelModal(record)}
-            />
-          </Tooltip>
-        )}
-
-        {isCheckedIn && onCheckOut && (
-          <Popconfirm
-            title="Xác nhận trả phòng (Check-out)?"
-            description={`Đơn #${record.bookingId} — ${record.customerName}`}
-            okText="Trả phòng"
-            cancelText="Đóng"
-            onConfirm={() => onCheckOut(record)}
-          >
-            <Tooltip title="Trả phòng (Check-out)">
-              <Button
-                type="text"
-                icon={<LogoutOutlined className="!text-blue-600 !text-base" />}
-              />
-            </Tooltip>
-          </Popconfirm>
-        )}
-      </Space>
+      <RowActionMenu
+        items={items}
+        ariaLabel={`Thao tác đơn đặt phòng #${record.bookingId}`}
+      />
     );
   };
 
   const columns = [
     {
-      title: "Mã",
+      title: "Mã đơn",
       dataIndex: "bookingId",
       key: "bookingId",
       width: 90,
       align: "center",
       render: (id) => (
-        <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
+        <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded border border-slate-200 tabular-nums">
           #{id}
         </span>
       ),
@@ -148,71 +143,83 @@ const BookingTable = ({
     {
       title: "Khách hàng",
       key: "customerName",
-      width: 210,
+      width: 220,
       render: (_, record) => (
         <div className="flex flex-col">
-          <span className="font-bold text-slate-800 text-sm">
+          <span className="font-semibold text-slate-800 text-sm">
             {record.customerName || "Khách vãng lai"}
           </span>
-          <span className="text-xs text-slate-500">{record.customerPhone || "—"}</span>
-          <span className="text-xs text-slate-400 truncate max-w-[190px]">
-            {record.customerEmail || "—"}
+          <span className="text-xs text-slate-500 tabular-nums">
+            {record.customerPhone || "—"}
           </span>
-        </div>
-      ),
-    },
-    {
-      title: "Cơ sở & Hạng phòng",
-      key: "accommodationAndRoom",
-      width: 240,
-      render: (_, record) => (
-        <div className="flex flex-col gap-1">
-          {record.accommodationName && (
-            <Tag color="cyan" className="text-[11px] m-0 font-medium truncate max-w-[200px] w-fit">
-              {record.accommodationName}
-            </Tag>
-          )}
-          <span className="font-semibold text-slate-700 text-xs line-clamp-1">
-            {record.roomTypeName || record.roomType || "Phòng tiêu chuẩn"}
-          </span>
-          {record.roomNumber && (
-            <span className="text-[11px] text-slate-500 font-mono">
-              Số phòng: <strong className="text-slate-700">#{record.roomNumber}</strong>
+          {record.customerEmail && (
+            <span className="text-xs text-slate-400 truncate max-w-[200px]">
+              {record.customerEmail}
             </span>
           )}
         </div>
       ),
     },
     {
-      title: "Thời gian lưu trú",
-      key: "stayDates",
-      width: 160,
-      render: (_, record) => {
-        const inDate = record.checkInDate || record.checkInAt;
-        const outDate = record.checkOutDate || record.checkOutAt;
-        return (
-          <div className="flex flex-col text-xs space-y-0.5">
-            <span className="text-emerald-700 font-medium">Vào: {formatDate(inDate)}</span>
-            <span className="text-amber-700 font-medium">Ra: {formatDate(outDate)}</span>
-          </div>
-        );
-      },
+      title: "Hạng phòng",
+      key: "roomType",
+      width: 190,
+      render: (_, record) => (
+        <span className="font-medium text-slate-800 text-sm">
+          {record.roomTypeName || record.roomType || "Phòng tiêu chuẩn"}
+        </span>
+      ),
+    },
+    {
+      title: "Số phòng",
+      key: "roomNumber",
+      width: 115,
+      align: "center",
+      render: (_, record) => (
+        <Tag color="blue" className="m-0 font-mono font-semibold">
+          {record.roomNumber || "Chưa gán"}
+        </Tag>
+      ),
+    },
+    {
+      title: "Nhận phòng",
+      key: "checkInAt",
+      width: 115,
+      align: "center",
+      render: (_, record) => (
+        <span className="text-sm text-slate-700 tabular-nums">
+          {formatDate(record.checkInDate || record.checkInAt)}
+        </span>
+      ),
+    },
+    {
+      title: "Trả phòng",
+      key: "checkOutAt",
+      width: 115,
+      align: "center",
+      render: (_, record) => (
+        <span className="text-sm text-slate-700 tabular-nums">
+          {formatDate(record.checkOutDate || record.checkOutAt)}
+        </span>
+      ),
     },
     {
       title: "Tổng thanh toán",
       dataIndex: "finalPrice",
       key: "finalPrice",
-      width: 150,
+      width: 145,
       align: "right",
       render: (finalPrice) => (
-        <span className="font-bold text-slate-800 text-sm">{formatVND(finalPrice)}</span>
+        <span className="font-bold text-slate-800 text-sm tabular-nums whitespace-nowrap">
+          {formatVND(finalPrice)}
+        </span>
       ),
     },
     {
       title: "Trạng thái",
       dataIndex: "status",
       key: "status",
-      width: 155,
+      width: 150,
       align: "center",
       render: (status) => {
         const config = BOOKING_STATUS_CONFIG?.[status] ||
@@ -221,7 +228,7 @@ const BookingTable = ({
             label: status || "Không xác định",
           };
         return (
-          <Tag color={config.tagColor} className="font-medium text-xs px-2 py-0.5">
+          <Tag color={config.tagColor} className="m-0 font-medium text-xs px-2 py-0.5">
             {config.label}
           </Tag>
         );
@@ -230,8 +237,9 @@ const BookingTable = ({
     {
       title: "Thao tác",
       key: "action",
-      width: 165,
+      width: 85,
       align: "center",
+      fixed: "right",
       render: (_, record) => renderButtonAction(record),
     },
   ];
@@ -247,7 +255,7 @@ const BookingTable = ({
       columns={columns}
       dataSource={content}
       loading={isLoading}
-      scroll={{ x: 1100 }}
+      scroll={{ x: 1200 }}
       pagination={{
         showSizeChanger: true,
         pageSizeOptions: ["5", "10", "20", "50"],

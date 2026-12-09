@@ -62,6 +62,20 @@ export interface CreateWithdrawalPayload {
   bankName: string;
   bankAccountNumber: string;
   bankAccountName: string;
+  otp?: string;
+}
+
+export interface SendWithdrawalOtpPayload {
+  amount?: number;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankAccountName?: string;
+}
+
+export interface SendWithdrawalOtpResponse {
+  maskedEmail: string;
+  ttlSeconds: number;
+  cooldownSeconds: number;
 }
 
 export interface CommissionSetting {
@@ -114,6 +128,16 @@ export async function getAccommodationWithdrawals(
   const res = (await axios.get(`/wallets/accommodations/${accommodationId}/withdrawals`, {
     params: { page, size },
   })) as ApiResponse<PagedResponse<WithdrawalRequestItem>>;
+  return res.data;
+}
+
+export async function sendWithdrawalOtp(
+  payload?: SendWithdrawalOtpPayload
+): Promise<SendWithdrawalOtpResponse> {
+  const res = (await axios.post(
+    "/wallets/withdrawals/send-otp",
+    payload ?? {}
+  )) as ApiResponse<SendWithdrawalOtpResponse>;
   return res.data;
 }
 

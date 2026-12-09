@@ -1,6 +1,13 @@
-import { App, Tabs, Card, Empty, Button, Modal, Input, Descriptions, Tag, Alert } from "antd";
-import { ReloadOutlined, ShopOutlined } from "@ant-design/icons";
+import { App, Tabs, Card, Empty, Button, Modal, Input, Tag, Alert } from "antd";
+import {
+  CreditCardOutlined,
+  HomeOutlined,
+  ReloadOutlined,
+  ShopOutlined,
+  UserOutlined,
+} from "@ant-design/icons";
 import BookingTable from "../components/booking/BookingTable";
+import { BOOKING_STATUS_CONFIG } from "../config/themeConfig";
 import { useContext, useEffect, useState, useCallback } from "react";
 import { globalContext } from "../context/GlobalContext";
 import {
@@ -22,8 +29,42 @@ const STATUS_TABS = [
   { key: "NO_SHOW", label: "Không đến" },
 ];
 
+const V2_STATUS_FALLBACK = {
+  WAITING_FOR_PAYMENT: { tagColor: "gold", label: "Chờ thanh toán" },
+  CONFIRMED: { tagColor: "green", label: "Đã xác nhận" },
+  CHECKED_IN: { tagColor: "blue", label: "Đang lưu trú" },
+  CHECKED_OUT: { tagColor: "cyan", label: "Đã trả phòng" },
+  CANCELED: { tagColor: "red", label: "Đã hủy" },
+  EXPIRED: { tagColor: "default", label: "Hết hạn thanh toán" },
+  NO_SHOW: { tagColor: "volcano", label: "Khách không đến" },
+};
+
 const formatVND = (value) =>
   new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(Number(value) || 0);
+
+const formatDateTimeVN = (value) => {
+  if (!value) return "—";
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  const time = d.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  const date = d.toLocaleDateString("vi-VN", {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+  return `${time} · ${date}`;
+};
+
+const calculateNights = (checkInAt, checkOutAt) => {
+  if (!checkInAt || !checkOutAt) return null;
+  const start = new Date(checkInAt);
+  const end = new Date(checkOutAt);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null;
+  const utcStart = Date.UTC(start.getFullYear(), start.getMonth(), start.getDate());
+  const utcEnd = Date.UTC(end.getFullYear(), end.getMonth(), end.getDate());
+  const diff = Math.round((utcEnd - utcStart) / (1000 * 60 * 60 * 24));
+  return diff > 0 ? diff : 1;
+};
 
 const BookingPage = () => {
   const { notification } = App.useApp();
@@ -238,7 +279,25 @@ const BookingPage = () => {
       </div>
 
       <Modal
-        title={`Chi tiết đơn đặt phòng #${selectedDetail?.bookingId || ""}`}
+        title={
+          <div className="flex items-center gap-2.5 flex-wrap pr-6">
+            <span className="text-base font-bold text-slate-900">
+              Chi tiết đơn đặt phòng #{selectedDetail?.bookingId || ""}
+            </span>
+            {selectedDetail?.status && (() => {
+              const cfg = BOOKING_STATUS_CONFIG?.[selectedDetail.status] ||
+                V2_STATUS_FALLBACK[selectedDetail.status] || {
+                  tagColor: "default",
+                  label: selectedDetail.status,
+                };
+              return (
+                <Tag color={cfg.tagColor} className="m-0 font-medium text-xs px-2 py-0.5">
+                  {cfg.label}
+                </Tag>
+              );
+            })()}
+          </div>
+        }
         open={detailModalOpen}
         onCancel={() => setDetailModalOpen(false)}
         footer={[
@@ -247,39 +306,152 @@ const BookingPage = () => {
           </Button>,
         ]}
         loading={detailLoading}
-        width={620}
+        width="min(92vw, 600px)"
       >
-        {selectedDetail && (
-          <Descriptions column={1} bordered size="small">
-            <Descriptions.Item label="Khách hàng">
-              {selectedDetail.customerName} ({selectedDetail.customerPhone}) — {selectedDetail.customerEmail}
-            </Descriptions.Item>
-            <Descriptions.Item label="Cơ sở & Phòng">
-              {selectedDetail.accommodationName} · {selectedDetail.roomType} (Phòng #{selectedDetail.roomNumber})
-            </Descriptions.Item>
-            <Descriptions.Item label="Nhận / Trả phòng">
-              {selectedDetail.checkInAt} → {selectedDetail.checkOutAt}
-            </Descriptions.Item>
-            <Descriptions.Item label="Giá gốc">{formatVND(selectedDetail.originalPrice)}</Descriptions.Item>
-            <Descriptions.Item label="Giảm giá phòng (%)">
-              {selectedDetail.discountedPrice ?? 0}%
-            </Descriptions.Item>
-            {selectedDetail.voucherCode && (
-              <Descriptions.Item label="Mã Voucher">
-                <Tag color="purple">{selectedDetail.voucherCode}</Tag> (-
-                {formatVND(selectedDetail.voucherDiscountAmount)})
-              </Descriptions.Item>
-            )}
-            <Descriptions.Item label="Tổng thanh toán">
-              <strong className="text-base text-emerald-700">
-                {formatVND(selectedDetail.finalPrice)}
-              </strong>
-            </Descriptions.Item>
-            <Descriptions.Item label="Trạng thái">
-              <Tag color="blue">{selectedDetail.status}</Tag>
-            </Descriptions.Item>
-          </Descriptions>
-        )}
+        {selectedDetail && (() => {
+          const nights = calculateNights(selectedDetail.checkInAt, selectedDetail.checkOutAt);
+          const originalPrice = Number(selectedDetail.originalPrice) || 0;
+          const discountPercent = Number(selectedDetail.discountedPrice) || 0;
+          const roomDiscountAmount = Math.round((originalPrice * discountPercent) / 100);
+          const voucherDiscountAmount = Number(selectedDetail.voucherDiscountAmount) || 0;
+
+          return (
+            <div className="space-y-4 pt-2">
+              {/* Khối 1: Thông tin khách hàng */}
+              <section className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <UserOutlined />
+                  <span>Thông tin khách hàng</span>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <div className="text-xs text-slate-500">Họ và tên</div>
+                      <div className="text-sm font-semibold text-slate-900 mt-0.5">
+                        {selectedDetail.customerName || "Khách vãng lai"}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-500">Số điện thoại</div>
+                      <div className="text-sm font-medium text-slate-800 tabular-nums mt-0.5">
+                        {selectedDetail.customerPhone || "—"}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="pt-2.5 mt-2.5 border-t border-slate-100">
+                    <div className="text-xs text-slate-500">Email</div>
+                    <div className="text-sm text-slate-700 break-all mt-0.5">
+                      {selectedDetail.customerEmail || "—"}
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Khối 2: Lưu trú & Phòng */}
+              <section className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <HomeOutlined />
+                  <span>Lưu trú & Phòng</span>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 space-y-3">
+                  <div>
+                    <div className="text-xs text-slate-500">Cơ sở lưu trú</div>
+                    <div className="text-sm font-semibold text-slate-900 mt-0.5">
+                      {selectedDetail.accommodationName || "—"}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <div className="text-xs text-slate-500">Hạng phòng</div>
+                      <div className="text-sm font-medium text-slate-800 mt-0.5">
+                        {selectedDetail.roomTypeName || selectedDetail.roomType || "—"}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-xs text-slate-500">Số phòng</div>
+                      <div className="mt-0.5">
+                        <Tag color="blue" className="m-0 font-mono font-semibold">
+                          #{selectedDetail.roomNumber || "Chưa gán"}
+                        </Tag>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2.5">
+                    <div>
+                      <div className="text-xs text-slate-500">Nhận phòng</div>
+                      <div className="text-sm font-medium text-emerald-700 tabular-nums mt-0.5">
+                        {formatDateTimeVN(selectedDetail.checkInAt)}
+                      </div>
+                    </div>
+                    {nights !== null && (
+                      <div className="justify-self-start sm:justify-self-center">
+                        <span className="inline-block rounded-full bg-primary-50 px-2.5 py-0.5 text-xs font-semibold text-primary-700 tabular-nums">
+                          {nights} đêm
+                        </span>
+                      </div>
+                    )}
+                    <div className="sm:text-right">
+                      <div className="text-xs text-slate-500">Trả phòng</div>
+                      <div className="text-sm font-medium text-amber-700 tabular-nums mt-0.5">
+                        {formatDateTimeVN(selectedDetail.checkOutAt)}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Khối 3: Chi tiết thanh toán */}
+              <section className="space-y-1.5">
+                <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <CreditCardOutlined />
+                  <span>Chi tiết thanh toán</span>
+                </div>
+                <div className="rounded-lg border border-slate-200 bg-white p-3.5 space-y-2 text-sm">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-slate-600">Giá gốc</span>
+                    <span className="font-medium text-slate-800 tabular-nums">
+                      {formatVND(originalPrice)}
+                    </span>
+                  </div>
+
+                  {discountPercent > 0 && (
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-slate-600">
+                        Ưu đãi hạng phòng ({discountPercent}%)
+                      </span>
+                      <span className="font-medium text-emerald-700 tabular-nums">
+                        -{formatVND(roomDiscountAmount)}
+                      </span>
+                    </div>
+                  )}
+
+                  {selectedDetail.voucherCode && (
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="flex items-center gap-2 text-slate-600">
+                        <span>Mã giảm giá</span>
+                        <Tag color="purple" className="m-0 font-mono text-xs">
+                          {selectedDetail.voucherCode}
+                        </Tag>
+                      </span>
+                      <span className="font-medium text-emerald-700 tabular-nums">
+                        -{formatVND(voucherDiscountAmount)}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-2.5 mt-2.5">
+                    <span className="font-semibold text-slate-900">Tổng thanh toán</span>
+                    <span className="text-lg font-bold text-emerald-700 tabular-nums">
+                      {formatVND(selectedDetail.finalPrice)}
+                    </span>
+                  </div>
+                </div>
+              </section>
+            </div>
+          );
+        })()}
       </Modal>
 
       <Modal
@@ -295,7 +467,7 @@ const BookingPage = () => {
           <Alert
             type="warning"
             showIcon
-            message="Chính sách bảo vệ khách hàng"
+            title="Chính sách bảo vệ khách hàng"
             description="Khi Chủ khách sạn/Quản lý hủy đơn đã thanh toán, hệ thống sẽ tự động tạo yêu cầu hoàn tiền 100% và hoàn lại lượt voucher (nếu có)."
           />
           <div>

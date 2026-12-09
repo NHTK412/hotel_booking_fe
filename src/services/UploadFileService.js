@@ -13,8 +13,13 @@ const normalizeUploadItem = (item) => {
 };
 
 const uploadFile = async (file, category = "accommodations") => {
+  const actualFile = file?.originFileObj instanceof Blob ? file.originFileObj : file;
+  if (!(actualFile instanceof Blob)) {
+    throw new Error("Vui lòng chọn tệp hợp lệ để tải lên.");
+  }
+
   const formData = new FormData();
-  formData.append("file", file);
+  formData.append("file", actualFile);
 
   const response = await axios.post(`/files/upload?category=${encodeURIComponent(category)}`, formData, {
     headers: {
