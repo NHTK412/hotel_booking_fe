@@ -9,7 +9,6 @@ import {
     Statistic,
     Spin,
     Empty,
-    Tag,
     Tooltip,
     notification,
 } from "antd";
@@ -259,14 +258,9 @@ const DashboardPage = () => {
             {/* Header Dashboard */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-100">
                 <div>
-                    <div className="flex items-center gap-2">
-                        <h1 className="text-2xl font-bold text-slate-800 m-0">
-                            {currentHotel.accommodationName}
-                        </h1>
-                        <Tag color="blue" className="font-semibold text-xs m-0">
-                            Mã #{currentHotel.accommodationId}
-                        </Tag>
-                    </div>
+                    <h1 className="text-2xl font-bold text-slate-800 m-0">
+                        {currentHotel.accommodationName}
+                    </h1>
                     {/* <p className="text-slate-500 text-xs sm:text-sm mt-1">
                         Trung tâm điều hành doanh thu, lưu trú và phân tích hiệu suất kinh doanh khách sạn.
                     </p> */}

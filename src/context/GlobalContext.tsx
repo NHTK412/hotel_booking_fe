@@ -122,12 +122,27 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     (hasToken && userQuery.isLoading) ||
     (shouldFetchHotels && hotelsQuery.isLoading);
 
+  // Tự động chọn cơ sở đầu tiên khi người dùng chưa chọn hoặc ID cũ không còn thuộc danh sách
+  useEffect(() => {
+    if (listHotel.length === 0) return;
+    const exists = listHotel.some(
+      (h) => String(h.accommodationId) === String(selectedAccommodationId)
+    );
+    if (!selectedAccommodationId || !exists) {
+      setSelectedAccommodationId(listHotel[0].accommodationId);
+    }
+  }, [listHotel, selectedAccommodationId, setSelectedAccommodationId]);
+
   const currentHotel = useMemo<AccommodationSummary | null>(() => {
-    if (!selectedAccommodationId || listHotel.length === 0) {
+    if (listHotel.length === 0) {
       return null;
     }
+    if (!selectedAccommodationId) {
+      return listHotel[0];
+    }
     return (
-      listHotel.find((h) => String(h.accommodationId) === String(selectedAccommodationId)) || null
+      listHotel.find((h) => String(h.accommodationId) === String(selectedAccommodationId)) ||
+      listHotel[0]
     );
   }, [selectedAccommodationId, listHotel]);
 
@@ -152,17 +167,25 @@ export const GlobalProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const activeRole = useMemo<UserRole>(() => {
     if (effectiveRole === "ROLE_ADMIN") return "ROLE_ADMIN";
-    if (!selectedAccommodationId) return "ROLE_MANAGER";
 
     if (currentHotel) {
-      const r = currentHotel.staffRole || currentHotel.role;
+      const r = String(currentHotel.staffRole || currentHotel.role || "").toUpperCase();
       if (r === "ROLE_RECEPTIONIST" || r === "RECEPTIONIST") {
         return "ROLE_RECEPTIONIST";
       }
-      return "ROLE_MANAGER";
+      if (r === "ROLE_MANAGER" || r === "MANAGER") {
+        return "ROLE_MANAGER";
+      }
+      if (r === "ROLE_HOST" || r === "HOST" || r === "OWNER") {
+        return "ROLE_HOST";
+      }
+      // Fail-closed: nếu không xác định rõ vai trò tại cơ sở thì giới hạn ở quyền Lễ tân
+      return "ROLE_RECEPTIONIST";
     }
-    return "ROLE_MANAGER";
-  }, [selectedAccommodationId, currentHotel, effectiveRole]);
+
+    // Fail-closed trong lúc đang tải danh sách cơ sở để tránh lộ menu Chủ khách sạn cho Lễ tân
+    return "ROLE_RECEPTIONIST";
+  }, [currentHotel, effectiveRole]);
 
   const isCurrentManager =
     activeRole === "ROLE_MANAGER" || activeRole === "ROLE_HOST" || activeRole === "ROLE_ADMIN";

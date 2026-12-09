@@ -9,7 +9,9 @@ import {
 } from "@ant-design/icons";
 import { Outlet } from "react-router-dom";
 import AdminNavigation from "../components/AdminNavigation";
+import vntravelLogo from "../assets/vntravel-logo.svg";
 import { globalContext } from "../context/GlobalContext";
+import { USER_ROLE_CONFIG } from "../config/themeConfig";
 
 const { Header, Sider, Content } = Layout;
 
@@ -29,14 +31,20 @@ const AdminLayout = () => {
                 theme="light"
                 className="border-r border-slate-200"
             >
-                <div className="flex items-center justify-center h-16 border-b border-slate-100 gap-2 px-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-700 flex items-center justify-center text-white font-bold text-sm shadow-sm">
-                        HB
-                    </div>
+                <div className={`flex items-center h-16 border-b border-slate-100 gap-2.5 ${collapsed ? "justify-center px-2" : "justify-start px-4"}`}>
+                    <img
+                        src={vntravelLogo}
+                        alt="VnTravel Portal"
+                        className="w-9 h-9 rounded-lg shadow-sm shrink-0"
+                    />
                     {!collapsed && (
-                        <div className="flex flex-col">
-                            <span className="font-bold text-slate-800 text-sm tracking-wide">HOTEL ADMIN</span>
-                            <span className="text-[10px] text-blue-600 font-semibold uppercase tracking-wider">Hệ thống toàn sàn</span>
+                        <div className="flex flex-col min-w-0 leading-tight">
+                            <span className="font-bold text-slate-900 text-sm tracking-tight truncate">
+                                VnTravel Portal
+                            </span>
+                            <span className="text-xs text-primary-600 font-medium mt-0.5 truncate">
+                                Trang quản trị
+                            </span>
                         </div>
                     )}
                 </div>
@@ -62,8 +70,12 @@ const AdminLayout = () => {
                     </div>
 
                     <div className="flex items-center gap-4">
-                        <Tag color="error" className="font-semibold px-2 py-0.5" icon={<CrownFilled />}>
-                            ROLE_ADMIN
+                        <Tag
+                            color={USER_ROLE_CONFIG.ROLE_ADMIN.tagColor}
+                            className="font-semibold px-2.5 py-0.5 text-xs m-0"
+                            icon={<CrownFilled />}
+                        >
+                            {USER_ROLE_CONFIG.ROLE_ADMIN.label}
                         </Tag>
 
                         <div className="flex items-center gap-2">
@@ -73,7 +85,7 @@ const AdminLayout = () => {
                                 className="bg-blue-600 border border-slate-200 shadow-xs"
                             />
                             <span className="text-sm font-medium text-slate-700 hidden md:inline">
-                                {userInfo?.name || "Administrator"}
+                                {userInfo?.name || "Quản trị viên"}
                             </span>
                         </div>
 

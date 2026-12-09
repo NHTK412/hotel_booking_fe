@@ -67,6 +67,7 @@ Tuân thủ đồng thời các ràng buộc cứng sau:
 - **Số liệu & Trạng thái:**
   - Mọi giá tiền VNĐ, mã booking, số liệu KPI/bảng bắt buộc dùng `tabular-nums` (`font-variant-numeric: tabular-nums`) để thẳng cột.
   - Dùng đúng bảng ánh xạ **7 trạng thái Booking** và **5 trạng thái Payment/Refund** trong `DESIGN.md`.
+  - Mọi bảng danh mục quản trị phải sử dụng component **`RowActionMenu`** (`MenuOutlined` 3 gạch, `trigger={['hover', 'click']}`) phân tách rõ **Lớp 1: Tạm khóa / Đổi trạng thái (`status`/`approvalStatus`)** và **Lớp 2: Xóa mềm / Khôi phục (`isDeleted` + `/restore`)**, xác nhận qua `App.useApp().modal.confirm` (kèm Modal nhập lý do bắt buộc khi Từ chối/Tạm đình chỉ cơ sở lưu trú).
 - **An toàn & Vệ sinh mã nguồn:**
   - Bắt buộc null-guard (`?.`, `??`), trạng thái Empty/Error tách biệt, loading button chống double-click khi gọi mutation.
   - Tuyệt đối đúng hoa/thường tên file trong import (Linux/Docker case-sensitive). Không để lại `console.log`, unused imports hay link ảnh hotlink ngoài.

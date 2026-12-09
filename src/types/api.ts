@@ -5,6 +5,8 @@ export type UserRole =
   | "ROLE_RECEPTIONIST"
   | "ROLE_CUSTOMER";
 
+export type PaymentProvider = "VNPAY" | "WALLET" | "CASH" | "ZALOPAY" | "PAYPAL";
+
 export interface ApiResponse<T = unknown> {
   success: boolean;
   message: string;

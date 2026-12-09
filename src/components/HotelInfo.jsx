@@ -1,6 +1,5 @@
-import { Avatar, Button, Image, Input, Modal, notification, Select, Spin, Upload } from "antd";
-import { useContext, useEffect, useState, useRef } from "react";
-import { getUserInfo } from "../services/UserService";
+import { App, Button, Image, Input, Modal, Select, Spin, Upload } from "antd";
+import { useContext, useEffect, useState } from "react";
 import { EditOutlined, UploadOutlined } from "@ant-design/icons";
 import { globalContext } from "../context/GlobalContext";
 import TextArea from "antd/es/input/TextArea";
@@ -8,10 +7,13 @@ import { getAllProvinceNames, getDistrictsByProvinceName } from "../services/Loc
 import { MapContainer, Marker, TileLayer, useMapEvents } from "react-leaflet";
 import 'leaflet/dist/leaflet.css';
 import { uploadFile } from "../services/UploadFileService";
+import { updateAccommodation } from "../services/AccommodationService";
 import { ACCOMMODATION_TYPE_CONFIG, getAccommodationTypeConfig } from "../config/themeConfig";
+import { extractErrorMessage } from "../types/api";
 
 const HotelInfo = () => {
-    const { listHotel, hotelCurrent, isLoading, isCurrentManager } = useContext(globalContext);
+    const { notification } = App.useApp();
+    const { listHotel, hotelCurrent, isLoading, isCurrentManager, refreshHotels } = useContext(globalContext);
     const hotel = listHotel?.[hotelCurrent];
 
 
@@ -42,24 +44,30 @@ const HotelInfo = () => {
 
     useEffect(() => {
         fetchProvinces();
-        fillDataToForm();
-    }, []);
+    }, [hotel?.city]);
+
+    useEffect(() => {
+        if (!isEditing) {
+            fillDataToForm();
+        }
+    }, [hotel, isEditing]);
 
     const fillDataToForm = () => {
         setHotelName(hotel?.accommodationName || "");
         setHotelType(hotel?.type || "");
         setHotelCity(hotel?.city || "");
         setHotelDistrict(hotel?.district || "");
+        setHotelLocationId(hotel?.locationId || undefined);
         setHotelAddress(hotel?.address || "");
         setHotelDescription(hotel?.description || "");
-        setHotelLat(hotel?.lat || "");
-        setHotelLng(hotel?.lng || "");
+        setHotelLat(hotel?.latitude ?? hotel?.lat ?? "");
+        setHotelLng(hotel?.longitude ?? hotel?.lng ?? "");
         setImage({
             uid: -1,
             name: hotel?.image?.split("/").pop() || "",
             status: "done",
             url: hotel?.image || ""
-        })
+        });
     };
 
     const fetchProvinces = async () => {
@@ -97,9 +105,23 @@ const HotelInfo = () => {
 
 
     const handleUpdatehotelInfo = async () => {
+        if (!hotel?.accommodationId) return;
         try {
             setIsLoadingUpdate(true);
-            const responseFile = await uploadFile(image?.fileOriginal);
+
+            // Chỉ tải ảnh lên MinIO khi người dùng thực sự chọn tệp ảnh mới
+            let imageValue = hotel?.image || "";
+            if (image?.fileOriginal instanceof Blob) {
+                const responseFile = await uploadFile(image.fileOriginal, "accommodations");
+                imageValue =
+                    responseFile?.objectKey ||
+                    responseFile?.data?.filePath ||
+                    responseFile?.url ||
+                    imageValue;
+            }
+
+            const parsedLat = hotelLat !== "" && hotelLat !== null && hotelLat !== undefined ? Number(hotelLat) : null;
+            const parsedLng = hotelLng !== "" && hotelLng !== null && hotelLng !== undefined ? Number(hotelLng) : null;
 
             const hotelData = {
                 accommodationName: hotelName,
@@ -108,27 +130,28 @@ const HotelInfo = () => {
                 district: hotelDistrict,
                 address: hotelAddress,
                 description: hotelDescription,
-                locationId: hotelLocationId,
-                lat: hotelLat,
-                lng: hotelLng,
-                image: responseFile.data.filePath
+                locationId: hotelLocationId ?? hotel?.locationId,
+                latitude: Number.isFinite(parsedLat) ? parsedLat : null,
+                longitude: Number.isFinite(parsedLng) ? parsedLng : null,
+                image: imageValue,
             };
 
-            console.log("Updated hotel data:", hotelData);
-
+            await updateAccommodation(hotel.accommodationId, hotelData);
+            await refreshHotels();
+            setIsEditing(false);
+            notification.success({
+                title: "Cập nhật thành công",
+                description: "Thông tin cơ sở lưu trú đã được lưu lại.",
+            });
         } catch (error) {
-            console.error("Error updating hotel info:", error);
-            notification.error(
-                {
-                    title: "Lỗi",
-                    description: "Cập nhật thông tin khách sạn thất bại"
-                }
-            );
-        }
-        finally {
+            notification.error({
+                title: "Cập nhật thông tin khách sạn thất bại",
+                description: extractErrorMessage(error),
+            });
+        } finally {
             setIsLoadingUpdate(false);
         }
-    }
+    };
 
     const LocationPicker = ({ onSelect }) => {
         useMapEvents({
@@ -225,13 +248,21 @@ const HotelInfo = () => {
                                                         fallback="https://placehold.co/200x250?text=No+Image"
                                                     />
                                                     <Upload beforeUpload={() => false} onChange={({ file }) => {
-                                                        console.log("Selected file:", file);
+                                                        const rawFile = file?.originFileObj instanceof Blob
+                                                            ? file.originFileObj
+                                                            : file instanceof Blob
+                                                                ? file
+                                                                : null;
+                                                        if (!rawFile) return;
+                                                        if (image?.url && String(image.url).startsWith("blob:")) {
+                                                            URL.revokeObjectURL(image.url);
+                                                        }
                                                         setImage({
                                                             uid: file.uid,
                                                             name: file.name,
                                                             status: "done",
-                                                            url: URL.createObjectURL(file),
-                                                            fileOriginal: file
+                                                            url: URL.createObjectURL(rawFile),
+                                                            fileOriginal: rawFile,
                                                         });
                                                     }} showUploadList={false} accept="image/*" maxCount={1}>
                                                         <Button icon={<UploadOutlined />}>Tải lên</Button>
@@ -353,13 +384,25 @@ const HotelInfo = () => {
                                         <p className="text-gray-500">Tọa độ</p>
                                         {
                                             !isEditing ? (
-                                                <p className="font-medium">{hotel?.lat}, {hotel?.lng}</p>
+                                                <p className="font-medium tabular-nums">
+                                                    {hotel?.latitude ?? hotel?.lat ?? "—"}, {hotel?.longitude ?? hotel?.lng ?? "—"}
+                                                </p>
                                             )
                                                 :
                                                 (
                                                     <div className="flex flex-row gap-3">
-                                                        <Input value={hotelLat} placeholder="Vĩ độ" />
-                                                        <Input value={hotelLng} placeholder="Kinh độ" />
+                                                        <Input
+                                                            value={hotelLat}
+                                                            onChange={(e) => setHotelLat(e.target.value)}
+                                                            placeholder="Vĩ độ"
+                                                            className="tabular-nums"
+                                                        />
+                                                        <Input
+                                                            value={hotelLng}
+                                                            onChange={(e) => setHotelLng(e.target.value)}
+                                                            placeholder="Kinh độ"
+                                                            className="tabular-nums"
+                                                        />
                                                         <Button onClick={() => setIsShowMap(true)}>Chọn tọa độ</Button>
                                                         <Modal
                                                             title="Chọn tọa độ"
@@ -368,13 +411,20 @@ const HotelInfo = () => {
                                                                 setIsShowMap(false);
                                                             }}
                                                             onCancel={() => {
-                                                                setHotelLat(hotel?.lat || "");
-                                                                setHotelLng(hotel?.lng || "");
+                                                                setHotelLat(hotel?.latitude ?? hotel?.lat ?? "");
+                                                                setHotelLng(hotel?.longitude ?? hotel?.lng ?? "");
                                                                 setIsShowMap(false);
                                                             }}
                                                             width={800}
                                                         >
-                                                            <MapContainer center={[hotelLat, hotelLng]} zoom={13} style={{ height: 400, width: '100%' }}>
+                                                            <MapContainer
+                                                                center={[
+                                                                    Number(hotelLat) || 16.0544,
+                                                                    Number(hotelLng) || 108.2022,
+                                                                ]}
+                                                                zoom={13}
+                                                                style={{ height: 400, width: '100%' }}
+                                                            >
                                                                 <TileLayer
                                                                     attribution='&copy; OpenStreetMap contributors'
                                                                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -384,8 +434,11 @@ const HotelInfo = () => {
                                                                     setHotelLng(location.lng);
                                                                 }} />
                                                                 {
-                                                                    hotelLat && hotelLng && (
-                                                                        <Marker position={[hotelLat, hotelLng]} />
+                                                                    Number.isFinite(Number(hotelLat)) &&
+                                                                    Number.isFinite(Number(hotelLng)) &&
+                                                                    hotelLat !== "" &&
+                                                                    hotelLng !== "" && (
+                                                                        <Marker position={[Number(hotelLat), Number(hotelLng)]} />
                                                                     )
                                                                 }
                                                             </MapContainer>

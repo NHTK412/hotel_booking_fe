@@ -18,12 +18,17 @@ import AdminHostsPage from "../pages/admin/AdminHostsPage";
 import AdminLocationsPage from "../pages/admin/AdminLocationsPage";
 import AdminVouchersPage from "../pages/admin/AdminVouchersPage";
 import AdminRefundsPage from "../pages/admin/AdminRefundsPage";
+import AdminWithdrawalsPage from "../pages/admin/AdminWithdrawalsPage";
 import AdminAuditLogsPage from "../pages/admin/AdminAuditLogsPage";
 import AdminReviewsModerationPage from "../pages/admin/AdminReviewsModerationPage";
+import AdminFeedbacksPage from "../pages/admin/AdminFeedbacksPage";
 import ManagerVouchersPage from "../pages/manager/ManagerVouchersPage";
 import ManagerRefundsPage from "../pages/manager/ManagerRefundsPage";
+import ManagerWalletPage from "../pages/manager/ManagerWalletPage";
+import ManagerFeedbacksPage from "../pages/manager/ManagerFeedbacksPage";
 import ManagerNotificationsPage from "../pages/manager/ManagerNotificationsPage";
 import ReceptionDeskPage from "../pages/reception/ReceptionDeskPage";
+import WalkInFeedbackPage from "../pages/public/WalkInFeedbackPage";
 
 const router = createBrowserRouter([
     // Trang Đăng Nhập
@@ -34,6 +39,12 @@ const router = createBrowserRouter([
                 <LoginPage />
             </PublicRoute>
         ),
+    },
+
+    // Trang công khai cho khách quét mã QR Phản hồi nội bộ sau trả phòng (không cần đăng nhập)
+    {
+        path: "/feedback",
+        element: <WalkInFeedbackPage />,
     },
 
     // Tuyến Đường Gốc Tự Điều Hướng (Root Redirect)
@@ -86,8 +97,16 @@ const router = createBrowserRouter([
                 element: <AdminRefundsPage />,
             },
             {
+                path: "withdrawals",
+                element: <AdminWithdrawalsPage />,
+            },
+            {
                 path: "reviews",
                 element: <AdminReviewsModerationPage />,
+            },
+            {
+                path: "feedbacks",
+                element: <AdminFeedbacksPage />,
             },
             {
                 path: "audit-logs",
@@ -137,6 +156,14 @@ const router = createBrowserRouter([
             {
                 path: "refunds",
                 element: <ManagerRefundsPage />,
+            },
+            {
+                path: "wallet",
+                element: <ManagerWalletPage />,
+            },
+            {
+                path: "feedbacks",
+                element: <ManagerFeedbacksPage />,
             },
             {
                 path: "notifications",

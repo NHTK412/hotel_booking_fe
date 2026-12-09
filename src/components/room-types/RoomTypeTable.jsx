@@ -23,10 +23,13 @@ import {
     PictureOutlined,
     CheckCircleOutlined,
     RollbackOutlined,
+    LockOutlined,
+    UnlockOutlined,
 } from "@ant-design/icons";
 import { deleteRoomType, patchRoomTypePrice, restoreRoomType, patchRoomTypeStatus } from "../../services/RoomService";
 import { globalContext } from "../../context/GlobalContext";
 import RoomTypeDetail from "./RoomTypeDetail";
+import { RowActionMenu } from "../common/RowActionMenu";
 
 const { Text } = Typography;
 
@@ -241,17 +244,6 @@ const RoomTypeTable = ({
             ),
         },
         {
-            title: "Đơn vị lưu trú",
-            dataIndex: "accommodationName",
-            key: "accommodationName",
-            width: 150,
-            render: (name, record) => (
-                <>
-                    {name}
-                </>
-            ),
-        },
-        {
             title: "Số khách",
             dataIndex: "capacity",
             key: "capacity",
@@ -332,92 +324,101 @@ const RoomTypeTable = ({
             },
         },
         {
-            title: "Hành động",
+            title: "Thao tác",
             key: "action",
-            width: isDeletedView ? 160 : 130,
+            width: 85,
             align: "center",
             fixed: "right",
             render: (_, record) => {
                 const isDeleted = isDeletedView || record.isDeleted;
+                const isCurrentlyActive = record.status !== "INACTIVE";
 
                 if (isDeleted) {
                     return (
-                        <Space size="small">
-                            {isManager && (
-                                <Tooltip title="Khôi phục loại phòng này">
-                                    <Popconfirm
-                                        title="Khôi phục loại phòng?"
-                                        description={`Bạn có chắc muốn khôi phục lại "${record.name}" không? Loại phòng sẽ hiển thị hoạt động trở lại.`}
-                                        onConfirm={() => handleRestore(record)}
-                                        okText="Khôi phục"
-                                        cancelText="Hủy"
-                                    >
-                                        <Button
-                                            type="primary"
-                                            size="small"
-                                            icon={<RollbackOutlined />}
-                                            className="bg-emerald-600 hover:bg-emerald-700 flex items-center text-xs"
-                                        >
-                                            Khôi phục
-                                        </Button>
-                                    </Popconfirm>
-                                </Tooltip>
-                            )}
-
-                            <Tooltip title="Xem chi tiết & Quản lý phòng vật lý">
-                                <Button
-                                    type="text"
-                                    icon={<EyeOutlined className="text-blue-600 text-base" />}
-                                    onClick={() => {
+                        <RowActionMenu
+                            items={[
+                                {
+                                    key: "view",
+                                    label: "Xem chi tiết & phòng vật lý",
+                                    icon: <EyeOutlined className="text-primary-600" />,
+                                    onClick: () => {
                                         setRoomTypeSelected(record);
                                         setIsShowRoomTypeDetail(true);
-                                    }}
-                                />
-                            </Tooltip>
-                        </Space>
+                                    },
+                                },
+                                { type: "divider", hidden: !isManager },
+                                {
+                                    key: "restore",
+                                    label: "Khôi phục loại phòng",
+                                    icon: <RollbackOutlined className="text-emerald-600" />,
+                                    hidden: !isManager,
+                                    confirm: {
+                                        title: "Khôi phục loại phòng?",
+                                        content: `Bạn có chắc muốn khôi phục "${record.name}" trở lại hoạt động không?`,
+                                        okText: "Khôi phục",
+                                    },
+                                    onClick: () => handleRestore(record),
+                                },
+                            ]}
+                        />
                     );
                 }
 
                 return (
-                    <Space size="small">
-                        {
-                            isManager && (
-                                <Tooltip title="Cập nhật nhanh giá">
-                                    <Button
-                                        type="text"
-                                        icon={<DollarOutlined className="text-emerald-600 text-base" />}
-                                        onClick={() => handleOpenQuickEdit(record)}
-                                    />
-                                </Tooltip>
-                            )
-                        }
-
-                        <Tooltip title="Xem chi tiết & Quản lý phòng vật lý">
-                            <Button
-                                type="text"
-                                icon={<EyeOutlined className="text-blue-600 text-base" />}
-                                onClick={() => {
+                    <RowActionMenu
+                        items={[
+                            {
+                                key: "view",
+                                label: "Xem chi tiết & phòng vật lý",
+                                icon: <EyeOutlined className="text-primary-600" />,
+                                onClick: () => {
                                     setRoomTypeSelected(record);
                                     setIsShowRoomTypeDetail(true);
-                                }}
-                            />
-                        </Tooltip>
-
-                        {isManager && (
-                            <Tooltip title="Xóa loại phòng">
-                                <Popconfirm
-                                    title="Xác nhận xóa loại phòng"
-                                    description={`Bạn có chắc chắn muốn chuyển "${record.name}" vào thùng rác không?`}
-                                    onConfirm={() => handleDelete(record)}
-                                    okText="Xóa"
-                                    cancelText="Hủy"
-                                    okButtonProps={{ danger: true }}
-                                >
-                                    <Button type="text" danger icon={<DeleteOutlined className="text-base" />} />
-                                </Popconfirm>
-                            </Tooltip>
-                        )}
-                    </Space>
+                                },
+                            },
+                            {
+                                key: "quick-price",
+                                label: "Cập nhật nhanh giá bán",
+                                icon: <DollarOutlined className="text-emerald-600" />,
+                                hidden: !isManager,
+                                onClick: () => handleOpenQuickEdit(record),
+                            },
+                            {
+                                key: "toggle-status",
+                                label: isCurrentlyActive ? "Tạm ngưng mở bán" : "Mở bán trở lại",
+                                icon: isCurrentlyActive ? (
+                                    <LockOutlined className="text-amber-600" />
+                                ) : (
+                                    <UnlockOutlined className="text-emerald-600" />
+                                ),
+                                hidden: !isManager,
+                                confirm: {
+                                    title: isCurrentlyActive ? "Tạm ngưng loại phòng?" : "Mở bán lại loại phòng?",
+                                    content: isCurrentlyActive
+                                        ? `Loại phòng "${record.name}" sẽ tạm ngừng nhận đơn mới cho tới khi mở lại.`
+                                        : `Loại phòng "${record.name}" sẽ được mở bán trở lại.`,
+                                    okText: isCurrentlyActive ? "Tạm ngưng" : "Mở bán",
+                                    okDanger: isCurrentlyActive,
+                                },
+                                onClick: () => handleToggleRoomTypeStatus(record),
+                            },
+                            { type: "divider", hidden: !isManager },
+                            {
+                                key: "soft-delete",
+                                label: "Lưu trữ loại phòng",
+                                icon: <DeleteOutlined />,
+                                danger: true,
+                                hidden: !isManager,
+                                confirm: {
+                                    title: "Lưu trữ loại phòng?",
+                                    content: `Chuyển loại phòng "${record.name}" sang danh sách đã lưu trữ (có thể khôi phục sau).`,
+                                    okText: "Lưu trữ",
+                                    okDanger: true,
+                                },
+                                onClick: () => handleDelete(record),
+                            },
+                        ]}
+                    />
                 );
             },
         },

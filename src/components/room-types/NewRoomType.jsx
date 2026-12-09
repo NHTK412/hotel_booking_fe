@@ -8,12 +8,10 @@ import {
     Spin,
     notification,
     Select,
-    Image,
 } from "antd";
 import {
     UploadOutlined,
     PlusOutlined,
-    PictureOutlined,
 } from "@ant-design/icons";
 import { uploadFile, uploadFileMultiple } from "../../services/UploadFileService";
 import { createRoomType } from "../../services/RoomService";
@@ -163,32 +161,35 @@ const NewRoomType = ({ fetchRoomTypes, setIsShowModalNewRoomType }) => {
                             <span className="text-xs font-semibold text-slate-500 uppercase tracking-wide block mb-1.5">
                                 Ảnh đại diện <span className="text-red-500">*</span>
                             </span>
-                            <div className="mb-5 w-full h-52 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 flex items-center justify-center shadow-2xs">
-                                {mainImage ? (
-                                    <Image
-                                        src={URL.createObjectURL(mainImage)}
-                                        alt="Ảnh đại diện"
-                                        width="100%"
-                                        height="100%"
-                                        style={{ objectFit: "cover" }}
-                                    />
-                                ) : (
-                                    <div className="flex flex-col items-center text-slate-400 text-xs">
-                                        <PictureOutlined className="text-3xl mb-1 text-slate-300" />
-                                        <span>Chưa chọn ảnh đại diện</span>
-                                    </div>
-                                )}
-                            </div>
                             <Upload
+                                accept="image/*"
                                 showUploadList={false}
                                 beforeUpload={(file) => {
                                     setMainImage(file);
                                     return false;
                                 }}
+                                className="block w-full [&_.ant-upload]:!block [&_.ant-upload]:!w-full"
                             >
-                                <Button icon={<UploadOutlined />} block>
-                                    {mainImage ? "Thay đổi ảnh đại diện" : "Chọn ảnh đại diện"}
-                                </Button>
+                                <div className="group relative w-full h-52 rounded-xl overflow-hidden border border-dashed border-slate-300 hover:border-blue-500 bg-slate-50 hover:bg-blue-50/40 flex items-center justify-center cursor-pointer transition-colors">
+                                    {mainImage ? (
+                                        <>
+                                            <img
+                                                src={URL.createObjectURL(mainImage)}
+                                                alt="Ảnh đại diện"
+                                                className="w-full h-full object-cover"
+                                            />
+                                            <div className="absolute inset-0 bg-slate-900/45 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-xs font-medium gap-1.5">
+                                                <UploadOutlined className="text-xl" />
+                                                <span>Nhấn để thay đổi ảnh đại diện</span>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div className="flex flex-col items-center text-slate-500 group-hover:text-blue-600 text-xs transition-colors">
+                                            <PlusOutlined className="text-xl mb-1.5" />
+                                            <span className="font-medium">Chọn ảnh đại diện</span>
+                                        </div>
+                                    )}
+                                </div>
                             </Upload>
                         </div>
 
