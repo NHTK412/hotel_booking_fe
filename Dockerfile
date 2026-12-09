@@ -7,7 +7,8 @@ RUN npm ci --legacy-peer-deps
 
 COPY . .
 ARG VITE_API_BASE_URL=http://localhost:8080/api
-ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ARG VITE_BACKEND_URL=${VITE_API_BASE_URL}
+ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
 RUN npm run build
 
 # Stage 2: Serve static SPA via Nginx Alpine
